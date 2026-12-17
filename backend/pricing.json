@@ -1,0 +1,12 @@
+{
+  "classes": {
+    "dent": {"minimum": 350000, "maximum": 850000, "method": "Pemasangan pallu dan perbaikan panel", "source": "Placeholder - needs verification", "sourceUrl": "", "lastVerified": "Belum diverifikasi"},
+    "scratch": {"minimum": 250000, "maximum": 700000, "method": "Perbaikan cat dan penyempurnaan panel", "source": "Placeholder - needs verification", "sourceUrl": "", "lastVerified": "Belum diverifikasi"},
+    "crack": {"minimum": 450000, "maximum": 1200000, "method": "Pengecatan atau penggantian panel", "source": "Placeholder - needs verification", "sourceUrl": "", "lastVerified": "Belum diverifikasi"},
+    "glass shatter": {"minimum": 900000, "maximum": 3000000, "method": "Pemeriksaan dan penggantian kaca", "source": "Placeholder - needs verification", "sourceUrl": "", "lastVerified": "Belum diverifikasi"},
+    "lamp broken": {"minimum": 500000, "maximum": 1800000, "method": "Pemeriksaan dan penggantian lampu", "source": "Placeholder - needs verification", "sourceUrl": "", "lastVerified": "Belum diverifikasi"},
+    "tire flat": {"minimum": 150000, "maximum": 650000, "method": "Pemeriksaan dan perbaikan/penggantian ban", "source": "Placeholder - needs verification", "sourceUrl": "", "lastVerified": "Belum diverifikasi"}
+  },
+  "segments": {"lcgc": 0.9, "standard": 1.0, "premium": 1.35},
+  "workshops": {"general": 1.0, "authorized": 1.35}
+}
