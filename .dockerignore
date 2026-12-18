@@ -1,0 +1,15 @@
+.git
+app/
+**/node_modules/
+**/.next/
+**/.open-next/
+**/.wrangler/
+**/.venv/
+**/venv/
+**/__pycache__/
+**/*.py[cod]
+data/
+runs/
+report/
+coded.ipynb
+models/*.pt

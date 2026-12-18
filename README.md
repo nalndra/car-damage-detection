@@ -150,6 +150,18 @@ Frontend dapat dijalankan di Cloudflare Workers menggunakan adapter OpenNext. Ba
 
 Cloudflare Quick Tunnel (`cloudflared tunnel --url http://localhost:8000`) dapat dipakai untuk demo sementara, tetapi bukan hosting backend permanen: URL dapat berubah, tidak ada jaminan uptime, dan komputer yang menjalankan backend harus tetap aktif. Untuk penggunaan yang stabil, deploy backend ke layanan yang mendukung Python/FastAPI.
 
+### Deploy backend ke Railway
+
+Repository menyediakan `backend/Dockerfile` untuk membangun image backend bersama model `models/best.onnx`.
+
+1. Buat project Railway dan hubungkan repository GitHub ini.
+2. Biarkan **Root Directory** kosong agar Railway menggunakan root repository dan file model ikut tersedia.
+3. Tambahkan service variable `RAILWAY_DOCKERFILE_PATH` dengan nilai `/backend/Dockerfile`. Perintah build dan start sudah diatur di Dockerfile.
+4. Deploy service, lalu buat public domain pada bagian **Settings → Networking**.
+5. Uji `https://<domain-railway>/health`. Jika berhasil, atur `INFERENCE_API_URL` di Cloudflare Worker ke `https://<domain-railway>` dan deploy ulang frontend.
+
+Paket Railway Free saat ini mencantumkan batas 0,5 GB RAM dan 1 vCPU. Dependensi inferensi dan model dapat melampaui batas memori tersebut; jika service restart atau gagal memuat model, diperlukan resource lebih besar atau optimasi backend. Periksa [harga dan batas paket Railway](https://docs.railway.com/pricing/plans) sebelum deploy karena ketentuan dapat berubah.
+
 ## Batasan dan penggunaan yang bertanggung jawab
 
 - Model hanya menganalisis kerusakan eksterior yang terlihat pada foto; kerusakan struktural atau internal tidak dapat disimpulkan.
