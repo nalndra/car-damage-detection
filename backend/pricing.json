@@ -1,144 +1,376 @@
 {
+  "version": "2026-12",
+  "pricingStatus": "source_referenced",
+  "currency": "IDR",
+  "disclaimer": "Estimasi bersifat indikatif berdasarkan rujukan publik bengkel di Indonesia dan bukan merupakan penawaran resmi. Biaya aktual bergantung pada model kendaraan, material panel, ketersediaan suku cadang, dan pemeriksaan fisik bengkel.",
+  "segments": [
+    {
+      "id": "compact",
+      "label": "Compact / City Car / Hatchback",
+      "examples": "Toyota Agya, Daihatsu Ayla, Honda Brio (ban ring 13-14)"
+    },
+    {
+      "id": "mpv_sedan",
+      "label": "MPV / Sedan",
+      "examples": "Toyota Avanza, Daihatsu Xenia, Kijang Innova, Honda Civic (ban ring 15-16)"
+    },
+    {
+      "id": "suv",
+      "label": "SUV",
+      "examples": "Toyota Rush, Mitsubishi Pajero, Daihatsu Feroza (ban ring 17-18)"
+    },
+    {
+      "id": "premium",
+      "label": "Premium / Mewah",
+      "examples": "Toyota Alphard, kendaraan Eropa"
+    }
+  ],
+  "workshops": [
+    {
+      "id": "general",
+      "label": "General Body Repair Workshop (Bengkel Umum)"
+    },
+    {
+      "id": "authorized",
+      "label": "Authorized Dealership Workshop (Bengkel Resmi)"
+    }
+  ],
   "sources": {
-    "daihatsu_body_2025": {
+    "src_daihatsu_body": {
       "title": "Segini Kira-Kira Biaya Body Repair Mobil di Berbagai Jenis Bengkel",
       "publisher": "Daihatsu Indonesia",
       "publishedAt": "2025-04-09",
-      "accessedAt": "2026-12-18",
+      "accessedAt": "2026-12-19",
       "url": "https://daihatsu.co.id/tips-and-event/tips-sahabat/detail-content/segini-kira-kira-biaya-body-repair-mobil-di-berbagai-jenis-bengkel/",
-      "notes": "Kisaran per panel: bengkel umum Rp350.000–Rp800.000 dan bengkel resmi Rp700.000–Rp1.500.000."
+      "notes": "Bengkel umum: Rp350.000-Rp600.000 (panel kecil), Rp600.000-Rp800.000 (panel besar). Bengkel resmi: Rp700.000-Rp1.500.000/panel."
     },
-    "idntimes_body_2025": {
+    "src_idntimes_lecet": {
       "title": "Berapa Biaya Servis Bodi Mobil yang Lecet? Ini Kisarannya",
       "publisher": "IDN Times",
       "publishedAt": "2025-10-23",
-      "accessedAt": "2026-12-18",
+      "accessedAt": "2026-12-19",
       "url": "https://www.idntimes.com/automotive/car/estimasi-berapa-biaya-servis-bodi-mobil-yang-lecet-q9t01-00-lp9v2-zlmdrb",
-      "notes": "Bengkel umum: Rp200.000–Rp800.000 per panel; bengkel resmi umumnya Rp800.000–Rp1.300.000 untuk panel, bergantung pada pekerjaan."
+      "notes": "Bengkel umum: Rp200.000-Rp450.000 (lecet ringan), Rp350.000-Rp800.000 (sedang/dalam). Bengkel resmi: Rp800.000-Rp1.000.000 (ringan/sedang)."
     },
-    "imj_glass_2025": {
+    "src_imj_kaca": {
       "title": "Biaya Ganti Kaca Mobil dan Jasa Pasang, Ini Rinciannya",
       "publisher": "IMJ Spesialis Kaca Mobil",
       "publishedAt": "2025-03-07",
-      "accessedAt": "2026-12-18",
+      "accessedAt": "2026-12-19",
       "url": "https://imj-spesialiskacamobil.com/blog/biaya-ganti-kaca-mobil-dan-jasa-pasang-ini-rinciannya/",
-      "notes": "Contoh Daihatsu Xenia: kaca samping beserta jasa sekitar Rp550.000–Rp650.000; kaca depan beserta lem, lis, dan pemasangan sekitar Rp1.600.000."
+      "notes": "Contoh Xenia: kaca samping Rp250.000-Rp350.000, jasa pasang ~Rp300.000, lis mulai Rp85.000; kaca depan + lem + lis + pasang ~Rp1.600.000."
     },
-    "mashable_glass_2025": {
+    "src_mashable_kaca": {
       "title": "Biaya Ganti Kaca Mobil Bikin Kaget? Simak Panduan Lengkap Sebelum ke Bengkel",
       "publisher": "Mashable Indonesia",
       "publishedAt": "2025-09-18",
-      "accessedAt": "2026-12-18",
+      "accessedAt": "2026-12-19",
       "url": "https://id.mashable.com/otomotif/16112/biaya-ganti-kaca-mobil-bikin-kaget-simak-panduan-lengkap-sebelum-ke-bengkel",
-      "notes": "Merangkum panduan Suzuki: total penggantian bervariasi menurut posisi dan kendaraan, sekitar Rp1.000.000 hingga lebih dari Rp6.000.000."
+      "notes": "Rangkuman panduan Suzuki: depan Rp1,5 jt->Rp6 jt; belakang Rp1-4 jt; samping Rp500 rb-2,5 jt/panel; jasa pasang Rp600 rb-1,5 jt."
     },
-    "acc_tire_2025": {
+    "src_acc_ban": {
       "title": "Cek Info Biaya Tambal Ban Mobil Beserta Metodenya",
       "publisher": "Astra Credit Companies (ACC)",
       "publishedAt": "2025-03-26",
-      "accessedAt": "2026-12-18",
+      "accessedAt": "2026-12-19",
       "url": "https://www.acc.co.id/info-terkini/cek-info-biaya-tambal-ban-mobil-beserta-metodenya",
-      "notes": "Kisaran metode tambal umum Rp10.000–Rp100.000; press silikon dapat mencapai Rp275.000."
+      "notes": "Tip-top Rp10.000; bakar Rp10.000-Rp30.000; payung Rp15.000-Rp35.000; cacing Rp25.000-Rp35.000; press mulai Rp100.000; press silikon hingga Rp275.000."
     },
-    "seva_tire_2025": {
+    "src_seva_ban": {
       "title": "Berapa Harga Tambal Ban? Ini Biaya, Jenis & Tips Biar Nggak Kena Mahal di 2025!",
       "publisher": "SEVA",
       "publishedAt": "2025-08-01",
-      "accessedAt": "2026-12-18",
+      "accessedAt": "2026-12-19",
       "url": "https://www.seva.id/blog/berapa-harga-tambal-ban-ini-biaya-jenis-tips-biar-nggak-kena-mahal-di-2025-ro",
-      "notes": "Kisaran tambal ban Rp20.000–Rp150.000 per titik, bergantung metode dan lokasi."
+      "notes": "Cacing Rp20.000-Rp40.000; tip-top Rp40.000-Rp80.000; press/oven Rp70.000-Rp150.000."
     },
-    "gridoto_lamp_2021": {
-      "title": "Solusi Murah Mika Lampu Mobil Pecah, Biaya Perbaikannya Segini",
-      "publisher": "Otomotifnet / GridOto",
-      "publishedAt": "2021-12-18",
-      "accessedAt": "2026-12-18",
-      "url": "https://otomotifnet.gridoto.com/read/233050781/solusi-murah-mika-lampu-mobil-pecah-biaya-perbaikannya-segini",
-      "notes": "Satu bengkel spesialis di Tangerang menyebut reparasi mika sekitar Rp300.000–Rp1.500.000; satu sumber ini belum cukup untuk kisaran umum."
-    },
-    "auto2000_body_2025": {
+    "src_auto2000_bp": {
       "title": "Biaya Perbaikan di Bengkel Body and Paint Auto2000",
       "publisher": "Auto2000",
       "publishedAt": "2025-02-26",
-      "accessedAt": "2026-12-18",
+      "accessedAt": "2026-12-19",
       "url": "https://auto2000.co.id/berita-dan-tips/biaya-perbaikan-di-bengkel-body-and-paint-auto2000",
-      "notes": "Bengkel resmi menyatakan biaya bergantung pada jenis kendaraan, luas area, dan tingkat kerusakan; tidak memberi tarif universal."
+      "notes": "Tidak mematok tarif universal; biaya bergantung pada jenis mobil, area, tingkat kerusakan, material, dan proses pengerjaan."
+    },
+    "src_gridoto_lampu": {
+      "title": "Solusi Murah Mika Lampu Mobil Pecah, Biaya Perbaikannya Segini",
+      "publisher": "Otomotifnet / GridOto",
+      "publishedAt": "2021-12-18",
+      "accessedAt": "2026-12-19",
+      "url": "https://otomotifnet.gridoto.com/read/233050781/solusi-murah-mika-lampu-mobil-pecah-biaya-perbaikannya-segini",
+      "notes": "Satu bengkel spesialis di Tangerang menyebut reparasi mika sekitar Rp300.000-Rp1.500.000 (konteks saja, bukan tarif umum)."
+    },
+    "src_seva_auto2000": {
+      "title": "Cat Ulang Mobil di Auto2000 Berapa Biayanya Sekarang?",
+      "publisher": "SEVA",
+      "publishedAt": "2025-06-20",
+      "accessedAt": "2026-12-19",
+      "url": "https://www.seva.id/blog/cat-ulang-mobil-di-auto2000-berapa-biayanya-sekarang-ini-rincian-dan-pilihan-warna-terbarunya-kg",
+      "notes": "Per panel Auto2000: Avanza ~Rp620-750 rb, Innova ~Rp800 rb, Alphard Rp1,6-1,9 jt (atap Rp2,9 jt)."
+    },
+    "src_astraotoshop_cat": {
+      "title": "Biaya Cat Mobil Full Body dan Per Panel",
+      "publisher": "Astra Otoshop",
+      "publishedAt": "2026-10-30",
+      "accessedAt": "2026-12-19",
+      "url": "https://astraotoshop.com/article/biaya-cat-mobil-full-body",
+      "notes": "Umum per panel Rp300-800 rb; Resmi Daihatsu Rp620 rb-1,8 jt/panel; Resmi Auto2000 Avanza Rp883-950 rb/panel."
+    },
+    "src_zenith_bumper": {
+      "title": "Bumper Mobil Pecah atau Renggang: Proses dan Estimasi Biaya Perbaikannya",
+      "publisher": "Zenith Motor",
+      "publishedAt": "2025-08-23",
+      "accessedAt": "2026-12-19",
+      "url": "https://zenithmotor.id/bumper-mobil-pecah-atau-renggang-ini-proses-dan-estimasi-biaya-perbaikannya/",
+      "notes": "Mobil kecil mulai Rp450 rb; sedang mulai Rp600 rb; besar mulai Rp750 rb."
+    },
+    "src_suzuki_kaca": {
+      "title": "Panduan Estimasi Biaya Mengganti Kaca Mobil",
+      "publisher": "Suzuki Indonesia",
+      "publishedAt": "2025-09-15",
+      "accessedAt": "2026-12-19",
+      "url": "https://www.suzuki.co.id/tips-trik/panduan-estimasi-biaya-mengganti-kaca-mobil?pages=all",
+      "notes": "Kaca depan Rp1,5 jt->Rp6 jt; belakang Rp1-4 jt; samping Rp500 rb-2,5 jt/panel."
+    },
+    "src_daihatsu_kaca": {
+      "title": "Berapa Biaya Ganti Kaca Mobil? Ini Estimasi dan Jasa Pasangnya",
+      "publisher": "Daihatsu Indonesia",
+      "publishedAt": "2025-04-09",
+      "accessedAt": "2026-12-19",
+      "url": "https://daihatsu.co.id/tips-and-event/tips-sahabat/detail-content/berapa-biaya-ganti-kaca-mobil-ini-estimasi-dan-jasa-pasangnya/",
+      "notes": "Xenia kaca depan + pasang ~Rp1,6 jt; belakang + pasang ~Rp860 rb-2,3 jt; mobil Eropa lebih mahal Rp500 rb-2 jt."
+    },
+    "src_otodriver_lampu": {
+      "title": "Bengkel Spesialis Reparasi Mika Lampu Mobil",
+      "publisher": "Otodriver",
+      "publishedAt": "2024-11-09",
+      "accessedAt": "2026-12-19",
+      "url": "https://otodriver.com/berita/2024/hidden-gem-bengkel-ini-bisa-memperbaiki-mika-lampu-mobil-retro-dan-klasik-mulai-rp-300-ribuan-hideaejcuan",
+      "notes": "Reparasi mika lampu di bengkel spesialis mulai Rp300.000."
+    },
+    "src_gridoto_mika": {
+      "title": "Biaya Ganti Mika Reflektor Lampu Depan Suzuki Ertiga di Bengkel",
+      "publisher": "GridOto",
+      "publishedAt": "2025-06-19",
+      "accessedAt": "2026-12-19",
+      "url": "https://www.gridoto.com/read/224263692/biaya-ganti-mika-reflektor-lampu-depan-suzuki-ertiga-di-bengkel",
+      "notes": "Mengonfirmasi pabrikan tidak menjual mika lampu secara terpisah."
+    },
+    "src_astraotoshop_ban": {
+      "title": "Biaya Tambal Ban Mobil",
+      "publisher": "Astra Otoshop",
+      "publishedAt": "2026-08-03",
+      "accessedAt": "2026-12-19",
+      "url": "https://astraotoshop.com/article/biaya-tambal-ban",
+      "notes": "Bakar Rp15-30 rb; cacing Rp20-35 rb; payung Rp75-100 rb; sealant Rp50-100 rb."
+    },
+    "src_espos_ban": {
+      "title": "Ban Mobil Pecah di Jalan, Ini Estimasi Biaya Tambal hingga Ganti Ban Baru",
+      "publisher": "Espos Otomotif (Auto2000)",
+      "publishedAt": "2026-12-13",
+      "accessedAt": "2026-12-19",
+      "url": "https://otomotif.espos.id/ban-mobil-pecah-di-jalan-ini-estimasi-biaya-tambal-hingga-ganti-ban-baru-2275213",
+      "notes": "City car (ring 13-14) Rp500-900 rb; MPV (ring 15-16) Rp800 rb-1,7 jt; SUV (ring 17-18) Rp1,5-3 jt+; balancing Rp50-100 rb/roda."
     }
   },
-  "classes": {
+  "categories": {
     "dent": {
-      "method": "Perbaikan dan pengecatan bodi per panel",
-      "reason": "Kisaran publik bersifat indikatif per panel, bukan per deteksi.",
-      "workshops": {
-        "general": {
-          "minimum": 350000,
-          "maximum": 800000,
-          "unit": "per panel",
-          "sourceIds": ["daihatsu_body_2025", "idntimes_body_2025"]
+      "unit": "per panel",
+      "method": "Body repair dan pengecatan panel",
+      "scopeNote": "Body repair dan pengecatan panel; dihitung per panel, bukan per kotak deteksi.",
+      "general": {
+        "compact": {
+          "available": true,
+          "min": 350000,
+          "max": 600000,
+          "sourceIds": ["src_daihatsu_body", "src_zenith_bumper"]
         },
-        "authorized": {
-          "minimum": 700000,
-          "maximum": 1500000,
-          "unit": "per panel",
-          "sourceIds": ["daihatsu_body_2025", "idntimes_body_2025"]
+        "mpv_sedan": {
+          "available": true,
+          "min": 350000,
+          "max": 800000,
+          "sourceIds": ["src_daihatsu_body", "src_zenith_bumper"]
+        },
+        "suv": {
+          "available": true,
+          "min": 600000,
+          "max": 800000,
+          "sourceIds": ["src_daihatsu_body", "src_zenith_bumper"]
+        },
+        "premium": {
+          "available": true,
+          "min": 600000,
+          "max": 800000,
+          "openEndedMax": true,
+          "sourceIds": ["src_daihatsu_body", "src_zenith_bumper"]
+        }
+      },
+      "authorized": {
+        "compact": {
+          "available": true,
+          "min": 620000,
+          "max": 1000000,
+          "sourceIds": ["src_daihatsu_body", "src_astraotoshop_cat"]
+        },
+        "mpv_sedan": {
+          "available": true,
+          "min": 700000,
+          "max": 1500000,
+          "sourceIds": ["src_daihatsu_body", "src_seva_auto2000"]
+        },
+        "suv": {
+          "available": true,
+          "min": 800000,
+          "max": 1500000,
+          "sourceIds": ["src_daihatsu_body", "src_seva_auto2000"]
+        },
+        "premium": {
+          "available": true,
+          "min": 1600000,
+          "max": 1900000,
+          "openEndedMax": true,
+          "sourceIds": ["src_seva_auto2000", "src_auto2000_bp"]
         }
       }
     },
     "scratch": {
-      "method": "Perbaikan dan pengecatan bodi per panel",
-      "reason": "Kisaran publik bersifat indikatif per panel, bukan per deteksi.",
-      "workshops": {
-        "general": {
-          "minimum": 200000,
-          "maximum": 800000,
-          "unit": "per panel",
-          "sourceIds": ["daihatsu_body_2025", "idntimes_body_2025"]
+      "unit": "per panel",
+      "method": "Perbaikan goresan dan pengecatan panel",
+      "scopeNote": "Rentang bergantung pada kedalaman goresan dan luas pengerjaan panel.",
+      "general": {
+        "compact": {
+          "available": true,
+          "min": 200000,
+          "max": 600000,
+          "sourceIds": ["src_idntimes_lecet", "src_daihatsu_body"]
         },
-        "authorized": {
-          "minimum": 700000,
-          "maximum": 1500000,
-          "unit": "per panel",
-          "sourceIds": ["daihatsu_body_2025", "idntimes_body_2025"]
+        "mpv_sedan": {
+          "available": true,
+          "min": 200000,
+          "max": 800000,
+          "sourceIds": ["src_idntimes_lecet", "src_daihatsu_body"]
+        },
+        "suv": {
+          "available": true,
+          "min": 350000,
+          "max": 800000,
+          "sourceIds": ["src_idntimes_lecet", "src_daihatsu_body"]
+        },
+        "premium": {
+          "available": true,
+          "min": 350000,
+          "max": 800000,
+          "openEndedMax": true,
+          "sourceIds": ["src_idntimes_lecet", "src_astraotoshop_cat"]
+        }
+      },
+      "authorized": {
+        "compact": {
+          "available": true,
+          "min": 700000,
+          "max": 1000000,
+          "sourceIds": ["src_daihatsu_body", "src_idntimes_lecet"]
+        },
+        "mpv_sedan": {
+          "available": true,
+          "min": 700000,
+          "max": 1500000,
+          "sourceIds": ["src_daihatsu_body", "src_idntimes_lecet"]
+        },
+        "suv": {
+          "available": true,
+          "min": 800000,
+          "max": 1500000,
+          "sourceIds": ["src_daihatsu_body", "src_seva_auto2000"]
+        },
+        "premium": {
+          "available": true,
+          "min": 1600000,
+          "max": 1900000,
+          "openEndedMax": true,
+          "sourceIds": ["src_seva_auto2000", "src_auto2000_bp"]
         }
       }
     },
     "crack": {
+      "unit": "per bumper/panel",
       "method": "Perlu pemeriksaan teknisi",
-      "reason": "Sumber publik yang ditemukan tidak memberi kisaran yang sebanding untuk retak bodi; dampak dan metode perbaikannya perlu diperiksa langsung.",
-      "workshops": {},
-      "sourceIds": []
+      "scopeNote": "Referensi publik tidak memberikan kisaran harga seragam untuk retak bodi secara umum.",
+      "general": {
+        "default": {
+          "available": false,
+          "reason": "Referensi publik tidak memberikan kisaran harga seragam untuk retak bodi secara umum.",
+          "sourceIds": []
+        }
+      },
+      "authorized": {
+        "default": {
+          "available": false,
+          "reason": "Biaya perbaikan atau penggantian panel retak di bengkel resmi sangat bergantung pada jenis panel dan model kendaraan.",
+          "sourceIds": ["src_auto2000_bp"]
+        }
+      }
     },
     "glass shatter": {
-      "method": "Penggantian kaca; jenis dan posisi kaca menentukan harga",
-      "reason": "Kisaran mencakup posisi kaca dan model kendaraan yang berbeda; harga kaca OEM atau kendaraan premium dapat melebihi batas atas.",
-      "workshops": {
-        "general": {
-          "minimum": 550000,
-          "maximum": 6000000,
-          "unit": "per penggantian kaca",
-          "sourceIds": ["imj_glass_2025", "mashable_glass_2025"]
+      "unit": "per penggantian",
+      "method": "Penggantian kaca kendaraan",
+      "scopeNote": "Rentang mencakup lintas posisi kaca (samping, belakang, depan) dan model; kaca OEM/kendaraan premium dapat melampaui batas atas.",
+      "general": {
+        "default": {
+          "available": true,
+          "min": 550000,
+          "max": 6000000,
+          "sourceIds": ["src_imj_kaca", "src_mashable_kaca"]
         }
       },
-      "sourceIds": ["imj_glass_2025", "mashable_glass_2025"]
+      "authorized": {
+        "default": {
+          "available": true,
+          "min": 500000,
+          "max": 6000000,
+          "openEndedMax": true,
+          "sourceIds": ["src_suzuki_kaca", "src_daihatsu_kaca"]
+        }
+      }
     },
     "lamp broken": {
-      "method": "Perlu pemeriksaan; perbaikan mika dan penggantian unit lampu berbeda",
-      "reason": "Harga publik yang ditemukan hanya mencakup contoh bengkel spesialis dan model tertentu, sehingga belum cukup untuk estimasi umum atau bengkel resmi.",
-      "workshops": {},
-      "sourceIds": ["gridoto_lamp_2021"]
-    },
-    "tire flat": {
-      "method": "Tambal ban jika kerusakan masih layak diperbaiki",
-      "reason": "Kisaran ini hanya untuk kebocoran yang dapat ditambal; ban sobek atau rusak pada dinding samping harus diperiksa dan mungkin perlu diganti.",
-      "workshops": {
-        "general": {
-          "minimum": 10000,
-          "maximum": 275000,
-          "unit": "per titik tambalan",
-          "sourceIds": ["acc_tire_2025", "seva_tire_2025"]
+      "unit": "per unit",
+      "method": "Perlu pemeriksaan (reparasi mika vs ganti headlamp assy)",
+      "scopeNote": "Pabrikan tidak menjual mika terpisah; penggantian 1 unit headlamp assy sangat bergantung pada model dan teknologi lampu (halogen/LED).",
+      "general": {
+        "default": {
+          "available": false,
+          "reason": "Biaya reparasi mika bengkel spesialis (mulai Rp300.000-Rp1.500.000) berbeda dari penggantian unit lampu dan belum cukup untuk kisaran umum.",
+          "sourceIds": ["src_gridoto_lampu", "src_otodriver_lampu"]
         }
       },
-      "sourceIds": ["acc_tire_2025", "seva_tire_2025"]
+      "authorized": {
+        "default": {
+          "available": false,
+          "reason": "Bengkel resmi mengganti satu unit headlamp assy sesuai tipe kendaraan dan teknologi lampu.",
+          "sourceIds": ["src_gridoto_mika", "src_auto2000_bp"]
+        }
+      }
+    },
+    "tire flat": {
+      "unit": "per titik tambalan",
+      "method": "Tambal ban (jika masih layak ditambal)",
+      "scopeNote": "Mencakup metode umum hingga press silikon; hanya berlaku untuk kebocoran yang masih dapat ditambal.",
+      "general": {
+        "default": {
+          "available": true,
+          "min": 10000,
+          "max": 275000,
+          "sourceIds": ["src_acc_ban", "src_seva_ban", "src_astraotoshop_ban"]
+        }
+      },
+      "authorized": {
+        "default": {
+          "available": false,
+          "reason": "Tidak terdapat tarif tambal ban seragam di bengkel resmi; jika perlu ganti ban baru, kisaran Rp500.000-Rp3.000.000+ per buah tergantung ukuran ring.",
+          "sourceIds": ["src_espos_ban"]
+        }
+      }
     }
   }
 }

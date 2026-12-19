@@ -19,33 +19,30 @@ const classColors: Record<string, string> = {
   "tire flat": "#68b9ff",
 };
 
-const vehicleTypes = [
-  "MPV",
-  "SUV",
-  "Hatchback",
-  "Sedan",
-  "Compact & City Car",
-  "Van",
-  "Minibus",
-  "Pick-up",
-  "Double Cabin",
-  "Wagon",
-  "Coupe",
-  "Jeep",
-  "Convertible",
-  "Offroad",
-  "Sports & Super Car",
+const vehicleSegments = [
+  { id: "compact", label: "Compact / City Car / Hatchback" },
+  { id: "mpv_sedan", label: "MPV / Sedan" },
+  { id: "suv", label: "SUV" },
+  { id: "premium", label: "Premium / Mewah" },
+];
+
+const workshopOptions = [
+  { id: "general", label: "General Body Repair Workshop (Bengkel Umum)" },
+  { id: "authorized", label: "Authorized Dealership Workshop (Bengkel Resmi)" },
 ];
 
 const formatRupiah = (value: number) =>
   new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
 
+const formatCostRange = (min: number, max: number, openEndedMax?: boolean) =>
+  `${formatRupiah(min)} – ${formatRupiah(max)}${openEndedMax ? "+" : ""}`;
+
 export default function InspectPage() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
-  const [vehicleSegment, setVehicleSegment] = useState("Compact & City Car");
-  const [workshop, setWorkshop] = useState("General Body Repair Workshop");
+  const [vehicleSegment, setVehicleSegment] = useState("compact");
+  const [workshop, setWorkshop] = useState("general");
   const [confidence, setConfidence] = useState(0.25);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [activeImage, setActiveImage] = useState(0);
@@ -202,14 +199,27 @@ export default function InspectPage() {
     type CostBreakdownItem = {
       category: string;
       count: number;
+      billableUnits: number;
+      available: boolean;
       minimum: number | null;
       maximum: number | null;
+      openEndedMax: boolean;
       method: string;
       unit: string | null;
+      scopeNote: string;
       reason: string;
       sources: PricingSource[];
     };
-    if (!result) return { hasEstimate: false, breakdown: [] as CostBreakdownItem[] };
+    if (!result) {
+      return {
+        hasEstimate: false,
+        totalMin: 0,
+        totalMax: 0,
+        hasOpenEndedMax: false,
+        unavailableCategories: [] as string[],
+        breakdown: [] as CostBreakdownItem[],
+      };
+    }
     const breakdown = new Map<string, CostBreakdownItem>();
 
     result.images.forEach((image) => {
@@ -229,8 +239,16 @@ export default function InspectPage() {
       perImage.forEach((detection) => {
         const count = image.detections.filter((item) => item.className === detection.className).length;
         const current = breakdown.get(detection.className);
+        const hasRange = detection.repair.available && detection.repair.minimum !== null && detection.repair.maximum !== null;
         if (current) {
           current.count += count;
+          current.billableUnits += 1;
+          if (hasRange && detection.repair.minimum !== null && detection.repair.maximum !== null) {
+            current.available = true;
+            current.minimum = (current.minimum ?? 0) + detection.repair.minimum;
+            current.maximum = (current.maximum ?? 0) + detection.repair.maximum;
+            current.openEndedMax = current.openEndedMax || Boolean(detection.repair.openEndedMax);
+          }
           current.sources = Array.from(new Map(
             [...current.sources, ...detection.repair.sources].map((source) => [source.url, source]),
           ).values());
@@ -238,10 +256,14 @@ export default function InspectPage() {
           breakdown.set(detection.className, {
             category: detection.className,
             count,
-            minimum: detection.repair.available ? detection.repair.minimum : null,
-            maximum: detection.repair.available ? detection.repair.maximum : null,
+            billableUnits: 1,
+            available: hasRange,
+            minimum: hasRange ? detection.repair.minimum : null,
+            maximum: hasRange ? detection.repair.maximum : null,
+            openEndedMax: hasRange ? Boolean(detection.repair.openEndedMax) : false,
             method: detection.repair.method,
             unit: detection.repair.unit,
+            scopeNote: detection.repair.scopeNote ?? "",
             reason: detection.repair.reason,
             sources: detection.repair.sources,
           });
@@ -250,8 +272,18 @@ export default function InspectPage() {
     });
 
     const items = Array.from(breakdown.values());
+    const availableItems = items.filter((item) => item.available && item.minimum !== null && item.maximum !== null);
+    const totalMin = availableItems.reduce((sum, item) => sum + (item.minimum ?? 0), 0);
+    const totalMax = availableItems.reduce((sum, item) => sum + (item.maximum ?? 0), 0);
+    const hasOpenEndedMax = availableItems.some((item) => item.openEndedMax);
+    const unavailableCategories = items.filter((item) => !item.available).map((item) => item.category);
+
     return {
-      hasEstimate: items.some((item) => item.minimum !== null && item.maximum !== null),
+      hasEstimate: availableItems.length > 0,
+      totalMin,
+      totalMax,
+      hasOpenEndedMax,
+      unavailableCategories,
       breakdown: items,
     };
   }, [result]);
@@ -265,8 +297,8 @@ export default function InspectPage() {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
     doc.text(`Inspection date: ${new Date().toLocaleDateString("id-ID")}`, 14, 27);
-    doc.text(`Vehicle segment: ${result.vehicleSegment}`, 14, 34);
-    doc.text(`Workshop preference: ${result.workshop}`, 14, 41);
+    doc.text(`Vehicle segment: ${result.vehicleSegmentLabel ?? result.vehicleSegment}`, 14, 34);
+    doc.text(`Workshop preference: ${result.workshopLabel ?? result.workshop}`, 14, 41);
     doc.text(`Model: ${result.model} / ${result.modelFile} / confidence ${result.confidence}`, 14, 48);
 
     let y = 58;
@@ -352,18 +384,18 @@ export default function InspectPage() {
     const costRows = costSummary.breakdown.length
       ? costSummary.breakdown.map((item) => [
           item.category,
-          String(item.count),
-          item.method,
-          item.minimum !== null && item.maximum !== null
-            ? `${formatRupiah(item.minimum)} - ${formatRupiah(item.maximum)} (${item.unit})`
-            : "No sourced estimate available",
+          `${item.count}${item.billableUnits > 1 ? ` (${item.billableUnits} img)` : ""}`,
+          item.scopeNote ? `${item.method} — ${item.scopeNote}` : item.method,
+          item.available && item.minimum !== null && item.maximum !== null
+            ? `${formatCostRange(item.minimum, item.maximum, item.openEndedMax)} (${item.unit})`
+            : `Belum tersedia — ${item.reason}`,
         ])
       : [["No damage", "0", "No repair estimate", "—"]];
     drawTable(
       "Indicative repair cost breakdown",
-      ["Damage", "Count", "Repair method", "Indicative range"],
+      ["Damage", "Detections", "Repair method & scope", "Indicative range"],
       costRows,
-      [34, 20, 64, 64],
+      [30, 22, 66, 64],
     );
 
     const pricingSources = Array.from(new Map(
@@ -378,18 +410,29 @@ export default function InspectPage() {
       );
     }
 
-    if (y + 20 > pageBottom) {
+    if (y + 24 > pageBottom) {
       doc.addPage();
       y = 18;
     }
     doc.setFont("helvetica", "bold");
     doc.setFontSize(10);
     doc.setTextColor(24, 32, 45);
-    doc.text("Total not calculated: detections do not identify repair-unit count.", tableX, y);
-    y += 7;
+    const totalLine = costSummary.hasEstimate
+      ? `Estimasi total indikatif: ${formatCostRange(costSummary.totalMin, costSummary.totalMax, costSummary.hasOpenEndedMax)}`
+      : detections.length
+        ? "Estimasi total indikatif: Belum tersedia"
+        : "Tidak ada kerusakan terdeteksi";
+    doc.text(totalLine, tableX, y);
+    y += 5;
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
     doc.setTextColor(71, 85, 105);
+    const aggregationNote = costSummary.unavailableCategories.length
+      ? `Aturan agregasi: maks. 1 estimasi per kategori per gambar (dijumlahkan lintas gambar). Kategori belum tersedia tarifnya: ${costSummary.unavailableCategories.join(", ")}.`
+      : "Aturan agregasi: maks. 1 estimasi per kategori per gambar (dijumlahkan lintas gambar); total deteksi dicatat terpisah.";
+    const aggLines = doc.splitTextToSize(aggregationNote, tableWidth);
+    doc.text(aggLines, tableX, y);
+    y += aggLines.length * 4 + 3;
     const disclaimerLines = doc.splitTextToSize(result.disclaimer, tableWidth);
     if (y + disclaimerLines.length * 4 > pageBottom) {
       doc.addPage();
@@ -487,10 +530,10 @@ export default function InspectPage() {
 
           <div className="mt-6 space-y-5">
             <label className="block">
-              <span className="mb-2 block text-xs font-medium text-white/65">Vehicle body type</span>
+              <span className="mb-2 block text-xs font-medium text-white/65">Vehicle segment</span>
               <div className="relative">
                 <select value={vehicleSegment} onChange={(event) => setVehicleSegment(event.target.value)} className="h-10 w-full appearance-none rounded-lg border border-white/15 bg-[#151517] py-2 pl-3 pr-11 text-xs text-white outline-none transition focus:border-white/50">
-                  {vehicleTypes.map((name) => <option key={name} value={name}>{name}</option>)}
+                  {vehicleSegments.map((segment) => <option key={segment.id} value={segment.id}>{segment.label}</option>)}
                 </select>
                 <ChevronDown aria-hidden="true" size={14} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-white/55" />
               </div>
@@ -499,8 +542,7 @@ export default function InspectPage() {
               <span className="mb-2 block text-xs font-medium text-white/65">Workshop preference</span>
               <div className="relative">
                 <select value={workshop} onChange={(event) => setWorkshop(event.target.value)} className="h-10 w-full appearance-none rounded-lg border border-white/15 bg-[#151517] py-2 pl-3 pr-11 text-xs text-white outline-none transition focus:border-white/50">
-                  <option>General Body Repair Workshop</option>
-                  <option>Authorized Dealership Workshop</option>
+                  {workshopOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
                 </select>
                 <ChevronDown aria-hidden="true" size={14} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-white/55" />
               </div>
@@ -685,27 +727,46 @@ export default function InspectPage() {
                 <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">Indicative repair cost</p>
                 <p className="mt-2 text-lg font-semibold text-white">
                   {costSummary.hasEstimate
-                    ? "Per-item ranges only"
+                    ? formatCostRange(costSummary.totalMin, costSummary.totalMax, costSummary.hasOpenEndedMax)
                     : detections.length
-                      ? "No sourced estimate available"
+                      ? "Belum tersedia"
                       : "No damage detected"}
                 </p>
                 <p className="mt-2 text-[10px] leading-4 text-amber-200/75">
-                  Published-price references only; not a workshop quote. Detection counts do not identify how many panels or parts need repair, so no total is calculated.
+                  {result.disclaimer}
                 </p>
+                {costSummary.hasEstimate && (
+                  <p className="mt-1.5 text-[10px] leading-4 text-white/45">
+                    Agregasi anti-hitung-ganda: maks. 1 estimasi per kategori per gambar (dijumlahkan lintas gambar).
+                    {costSummary.unavailableCategories.length > 0 && (
+                      <> Tidak termasuk kategori tanpa tarif publik: {costSummary.unavailableCategories.join(", ")}.</>
+                    )}
+                  </p>
+                )}
                 {costSummary.breakdown.length > 0 && (
                   <div className="mt-4 space-y-3">
                     {costSummary.breakdown.map((item) => (
                       <div key={item.category} className="border-t border-white/10 pt-3">
                         <div className="flex items-start justify-between gap-2 text-[10px]">
-                          <span className="font-medium capitalize text-white/75">{item.category} · {item.count}</span>
+                          <span className="font-medium capitalize text-white/75">
+                            {item.category} · {item.count} deteksi
+                            {item.billableUnits > 1 ? ` (${item.billableUnits} gambar)` : ""}
+                          </span>
                           <span className="text-right text-white/65">
-                            {item.minimum !== null && item.maximum !== null
-                              ? `${formatRupiah(item.minimum)} – ${formatRupiah(item.maximum)}`
-                              : "No estimate"}
+                            {item.available && item.minimum !== null && item.maximum !== null
+                              ? formatCostRange(item.minimum, item.maximum, item.openEndedMax)
+                              : "Belum tersedia"}
                           </span>
                         </div>
-                        <p className="mt-1 text-[10px] leading-4 text-white/40">{item.reason}</p>
+                        {item.unit && item.available && (
+                          <p className="mt-0.5 text-[10px] text-white/50">Satuan: {item.unit}</p>
+                        )}
+                        <p className="mt-1 text-[10px] leading-4 text-white/45">
+                          {item.available ? item.scopeNote : item.reason}
+                        </p>
+                        {!item.available && item.scopeNote && item.scopeNote !== item.reason && (
+                          <p className="mt-0.5 text-[10px] leading-4 text-white/35">{item.scopeNote}</p>
+                        )}
                         {item.sources.map((source) => (
                           <a
                             key={source.url}

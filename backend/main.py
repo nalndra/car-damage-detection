@@ -7,7 +7,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image, ImageOps
 from ultralytics import YOLO
 
-from pricing import estimate_repair
+from pricing import (
+    PRICING,
+    estimate_repair,
+    get_segment_label,
+    get_workshop_label,
+    normalize_segment,
+    normalize_workshop,
+)
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -55,13 +62,16 @@ def health():
 async def analyze(
     files: List[UploadFile] = File(...),
     confidence: float = Form(0.25),
-    vehicle_segment: str = Form("Compact & City Car"),
-    workshop: str = Form("General Body Repair Workshop"),
+    vehicle_segment: str = Form("compact"),
+    workshop: str = Form("general"),
 ):
     if not 0.05 <= confidence <= 0.90:
         raise HTTPException(status_code=422, detail="Confidence must be between 0.05 and 0.90.")
     if len(files) > 8:
         raise HTTPException(status_code=422, detail="A maximum of 8 images is supported.")
+
+    segment_id = normalize_segment(vehicle_segment)
+    workshop_id = normalize_workshop(workshop)
 
     results = []
     for index, upload in enumerate(files):
@@ -119,7 +129,7 @@ async def analyze(
                         "areaPercent": round(area_ratio * 100, 3),
                         "severity": severity,
                         "severityNote": "Indikatif; bounding box bukan ukuran kerusakan fisik yang akurat.",
-                        "repair": estimate_repair(category, workshop),
+                        "repair": estimate_repair(category, workshop_id, segment_id),
                     }
                 )
 
@@ -137,16 +147,12 @@ async def analyze(
         "model": "YOLO11m",
         "modelFile": MODEL_PATH.name,
         "confidence": confidence,
-        "vehicleSegment": vehicle_segment,
-        "workshop": workshop,
+        "vehicleSegment": segment_id,
+        "vehicleSegmentLabel": get_segment_label(segment_id),
+        "workshop": workshop_id,
+        "workshopLabel": get_workshop_label(workshop_id),
         "images": results,
-        "pricingStatus": "indicative",
-        "disclaimer": (
-            "Kisaran biaya hanya tersedia untuk kategori dan preferensi bengkel yang didukung "
-            "referensi harga publik. Angka body repair berlaku per panel, bukan per deteksi; "
-            "harga kaca mencakup beberapa posisi/model, dan tambal ban hanya untuk kerusakan "
-            "yang masih layak diperbaiki. Bounding box bukan ukuran fisik kerusakan. Harga aktual "
-            "bergantung pada inspeksi, model/tahun kendaraan, lokasi, suku cadang, dan kebijakan "
-            "bengkel. Hasil ini bukan diagnosis atau penawaran resmi."
-        ),
+        "pricingVersion": PRICING["version"],
+        "pricingStatus": PRICING["pricingStatus"],
+        "disclaimer": PRICING["disclaimer"],
     }

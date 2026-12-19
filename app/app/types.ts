@@ -1,4 +1,5 @@
 export type PricingSource = {
+  id?: string;
   title: string;
   publisher: string;
   publishedAt: string;
@@ -10,10 +11,12 @@ export type PricingSource = {
 export type RepairEstimate = {
   minimum: number | null;
   maximum: number | null;
+  openEndedMax: boolean;
   available: boolean;
   method: string;
   verified: boolean;
   unit: string | null;
+  scopeNote: string;
   sources: PricingSource[];
   reason: string;
 };
@@ -43,8 +46,11 @@ export type AnalysisResult = {
   modelFile: string;
   confidence: number;
   vehicleSegment: string;
+  vehicleSegmentLabel?: string;
   workshop: string;
+  workshopLabel?: string;
   images: InspectionImage[];
-  pricingStatus: "indicative";
+  pricingVersion?: string;
+  pricingStatus: "source_referenced" | "indicative";
   disclaimer: string;
 };
