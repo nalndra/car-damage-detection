@@ -8,7 +8,7 @@ import {
   ArrowLeft, Box, Check, ChevronDown, ChevronLeft, Download, Eye, EyeOff, ImagePlus,
   Loader2, Minus, Plus, RotateCcw, ScanLine, Trash2, Upload,
 } from "lucide-react";
-import type { AnalysisResult, Detection } from "../types";
+import type { AnalysisResult, Detection, PricingSource } from "../types";
 
 const classColors: Record<string, string> = {
   dent: "#f2b84b",
@@ -199,29 +199,51 @@ export default function InspectPage() {
   const detections = useMemo(() => result?.images.flatMap((image) => image.detections) ?? [], [result]);
 
   const costSummary = useMemo(() => {
-    if (!result) return { minimum: 0, maximum: 0, breakdown: [] as Array<{ category: string; count: number; minimum: number; maximum: number; method: string }> };
-    const breakdown = new Map<string, { category: string; count: number; minimum: number; maximum: number; method: string }>();
+    type CostBreakdownItem = {
+      category: string;
+      count: number;
+      minimum: number | null;
+      maximum: number | null;
+      method: string;
+      unit: string | null;
+      reason: string;
+      sources: PricingSource[];
+    };
+    if (!result) return { hasEstimate: false, breakdown: [] as CostBreakdownItem[] };
+    const breakdown = new Map<string, CostBreakdownItem>();
 
     result.images.forEach((image) => {
       const perImage = new Map<string, Detection>();
       image.detections.forEach((detection) => {
         const existing = perImage.get(detection.className);
-        if (!existing || detection.repair.maximum > existing.repair.maximum) perImage.set(detection.className, detection);
+        if (
+          !existing ||
+          (
+            detection.repair.maximum !== null &&
+            (existing.repair.maximum === null || detection.repair.maximum > existing.repair.maximum)
+          )
+        ) {
+          perImage.set(detection.className, detection);
+        }
       });
       perImage.forEach((detection) => {
         const count = image.detections.filter((item) => item.className === detection.className).length;
         const current = breakdown.get(detection.className);
         if (current) {
           current.count += count;
-          current.minimum += detection.repair.minimum;
-          current.maximum += detection.repair.maximum;
+          current.sources = Array.from(new Map(
+            [...current.sources, ...detection.repair.sources].map((source) => [source.url, source]),
+          ).values());
         } else {
           breakdown.set(detection.className, {
             category: detection.className,
             count,
-            minimum: detection.repair.minimum,
-            maximum: detection.repair.maximum,
+            minimum: detection.repair.available ? detection.repair.minimum : null,
+            maximum: detection.repair.available ? detection.repair.maximum : null,
             method: detection.repair.method,
+            unit: detection.repair.unit,
+            reason: detection.repair.reason,
+            sources: detection.repair.sources,
           });
         }
       });
@@ -229,8 +251,7 @@ export default function InspectPage() {
 
     const items = Array.from(breakdown.values());
     return {
-      minimum: items.reduce((sum, item) => sum + item.minimum, 0),
-      maximum: items.reduce((sum, item) => sum + item.maximum, 0),
+      hasEstimate: items.some((item) => item.minimum !== null && item.maximum !== null),
       breakdown: items,
     };
   }, [result]);
@@ -333,7 +354,9 @@ export default function InspectPage() {
           item.category,
           String(item.count),
           item.method,
-          `${formatRupiah(item.minimum)} - ${formatRupiah(item.maximum)}`,
+          item.minimum !== null && item.maximum !== null
+            ? `${formatRupiah(item.minimum)} - ${formatRupiah(item.maximum)} (${item.unit})`
+            : "No sourced estimate available",
         ])
       : [["No damage", "0", "No repair estimate", "—"]];
     drawTable(
@@ -343,6 +366,18 @@ export default function InspectPage() {
       [34, 20, 64, 64],
     );
 
+    const pricingSources = Array.from(new Map(
+      costSummary.breakdown.flatMap((item) => item.sources).map((source) => [source.url, source]),
+    ).values());
+    if (pricingSources.length) {
+      drawTable(
+        "Pricing references",
+        ["Publisher", "Reference", "Scope / notes", "URL"],
+        pricingSources.map((source) => [source.publisher, source.title, source.notes, source.url]),
+        [28, 48, 62, 44],
+      );
+    }
+
     if (y + 20 > pageBottom) {
       doc.addPage();
       y = 18;
@@ -350,7 +385,7 @@ export default function InspectPage() {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(10);
     doc.setTextColor(24, 32, 45);
-    doc.text(`Indicative total: ${formatRupiah(costSummary.minimum)} - ${formatRupiah(costSummary.maximum)}`, tableX, y);
+    doc.text("Total not calculated: detections do not identify repair-unit count.", tableX, y);
     y += 7;
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
@@ -646,7 +681,47 @@ export default function InspectPage() {
               ) : (
                 <div className="mt-5 border-y border-white/10 py-5 text-center"><Check className="mx-auto text-emerald-300" size={20} /><p className="mt-2 text-xs font-medium text-white/90">No damage detected</p><p className="mt-1 text-[10px] leading-4 text-white/45">This is a model result, not a confirmation that the vehicle is damage-free.</p></div>
               )}
-              <div className="mt-6 border-t border-white/10 pt-5"><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">Indicative repair cost</p><p className="mt-2 text-lg font-semibold text-white">{formatRupiah(costSummary.minimum)} – {formatRupiah(costSummary.maximum)}</p><p className="mt-2 text-[10px] leading-4 text-amber-200/75">Unverified placeholder estimates. Not for transaction use.</p></div>
+              <div className="mt-6 border-t border-white/10 pt-5">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">Indicative repair cost</p>
+                <p className="mt-2 text-lg font-semibold text-white">
+                  {costSummary.hasEstimate
+                    ? "Per-item ranges only"
+                    : detections.length
+                      ? "No sourced estimate available"
+                      : "No damage detected"}
+                </p>
+                <p className="mt-2 text-[10px] leading-4 text-amber-200/75">
+                  Published-price references only; not a workshop quote. Detection counts do not identify how many panels or parts need repair, so no total is calculated.
+                </p>
+                {costSummary.breakdown.length > 0 && (
+                  <div className="mt-4 space-y-3">
+                    {costSummary.breakdown.map((item) => (
+                      <div key={item.category} className="border-t border-white/10 pt-3">
+                        <div className="flex items-start justify-between gap-2 text-[10px]">
+                          <span className="font-medium capitalize text-white/75">{item.category} · {item.count}</span>
+                          <span className="text-right text-white/65">
+                            {item.minimum !== null && item.maximum !== null
+                              ? `${formatRupiah(item.minimum)} – ${formatRupiah(item.maximum)}`
+                              : "No estimate"}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-[10px] leading-4 text-white/40">{item.reason}</p>
+                        {item.sources.map((source) => (
+                          <a
+                            key={source.url}
+                            href={source.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="mt-1 block truncate text-[10px] text-violet-200/75 underline decoration-white/20 underline-offset-2"
+                          >
+                            {source.publisher}: {source.title}
+                          </a>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </>
           ) : (
             <div className="mt-5 border-y border-white/10 p-6 text-center"><Box className="mx-auto text-white/30" size={24} /><p className="mt-3 text-xs text-white/50">Results will appear after analysis.</p></div>

@@ -1,12 +1,21 @@
+export type PricingSource = {
+  title: string;
+  publisher: string;
+  publishedAt: string;
+  accessedAt: string;
+  url: string;
+  notes: string;
+};
+
 export type RepairEstimate = {
-  minimum: number;
-  maximum: number;
+  minimum: number | null;
+  maximum: number | null;
+  available: boolean;
   method: string;
   verified: boolean;
-  reason?: string;
-  source?: string;
-  sourceUrl?: string;
-  lastVerified?: string;
+  unit: string | null;
+  sources: PricingSource[];
+  reason: string;
 };
 
 export type Detection = {
@@ -36,6 +45,6 @@ export type AnalysisResult = {
   vehicleSegment: string;
   workshop: string;
   images: InspectionImage[];
-  pricingStatus: "placeholder";
+  pricingStatus: "indicative";
   disclaimer: string;
 };
