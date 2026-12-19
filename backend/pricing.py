@@ -7,38 +7,48 @@ with PRICING_PATH.open("r", encoding="utf-8") as handle:
     PRICING = json.load(handle)
 
 
-SEVERITY_MULTIPLIER = {"Small": 0.75, "Medium": 1.0, "Large": 1.45}
-
-
-def estimate_repair(category: str, vehicle_segment: str, workshop: str, severity: str):
+def estimate_repair(category: str, workshop: str):
     class_rule = PRICING["classes"].get(category)
     if not class_rule:
         return {
-            "minimum": 0,
-            "maximum": 0,
+            "minimum": None,
+            "maximum": None,
+            "available": False,
             "method": "Tidak tersedia",
             "verified": False,
+            "unit": None,
+            "sources": [],
             "reason": "Harga belum dikonfigurasi untuk kelas ini.",
         }
 
     workshop_key = "authorized" if "Authorized" in workshop else "general"
-    segment_key = "lcgc" if "LCGC" in vehicle_segment or "Compact & City Car" in vehicle_segment else (
-        "premium" if "Premium" in vehicle_segment else "standard"
+    workshop_rule = class_rule.get("workshops", {}).get(workshop_key)
+    source_ids = (
+        workshop_rule["sourceIds"]
+        if workshop_rule
+        else class_rule.get("sourceIds", [])
     )
-    segment_multiplier = PRICING["segments"][segment_key]
-    workshop_multiplier = PRICING["workshops"][workshop_key]
-    severity_multiplier = SEVERITY_MULTIPLIER.get(severity, 1.0)
+    sources = [PRICING["sources"][source_id] for source_id in source_ids]
 
-    minimum = round(class_rule["minimum"] * segment_multiplier * workshop_multiplier * severity_multiplier / 1000) * 1000
-    maximum = round(class_rule["maximum"] * segment_multiplier * workshop_multiplier * severity_multiplier / 1000) * 1000
+    if not workshop_rule:
+        return {
+            "minimum": None,
+            "maximum": None,
+            "available": False,
+            "method": class_rule["method"],
+            "verified": False,
+            "unit": None,
+            "sources": sources,
+            "reason": class_rule["reason"],
+        }
 
     return {
-        "minimum": minimum,
-        "maximum": maximum,
+        "minimum": workshop_rule["minimum"],
+        "maximum": workshop_rule["maximum"],
+        "available": True,
         "method": class_rule["method"],
         "verified": False,
-        "source": class_rule["source"],
-        "sourceUrl": class_rule["sourceUrl"],
-        "lastVerified": class_rule["lastVerified"],
-        "reason": "Data harga bersifat placeholder dan belum diverifikasi.",
+        "unit": workshop_rule["unit"],
+        "sources": sources,
+        "reason": class_rule["reason"],
     }

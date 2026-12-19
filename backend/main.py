@@ -119,7 +119,7 @@ async def analyze(
                         "areaPercent": round(area_ratio * 100, 3),
                         "severity": severity,
                         "severityNote": "Indikatif; bounding box bukan ukuran kerusakan fisik yang akurat.",
-                        "repair": estimate_repair(category, vehicle_segment, workshop, severity),
+                        "repair": estimate_repair(category, workshop),
                     }
                 )
 
@@ -140,12 +140,13 @@ async def analyze(
         "vehicleSegment": vehicle_segment,
         "workshop": workshop,
         "images": results,
-        "pricingStatus": "placeholder",
+        "pricingStatus": "indicative",
         "disclaimer": (
-            "Estimasi ini merupakan indikasi awal berdasarkan referensi harga publik dan "
-            "aturan perhitungan sistem. Biaya aktual dapat berbeda tergantung kondisi kendaraan, "
-            "lokasi, jenis suku cadang, dan kebijakan bengkel. Analisis hanya mencakup kerusakan "
-            "eksterior yang terlihat pada gambar dan tidak mencakup kerusakan struktural maupun "
-            "komponen internal."
+            "Kisaran biaya hanya tersedia untuk kategori dan preferensi bengkel yang didukung "
+            "referensi harga publik. Angka body repair berlaku per panel, bukan per deteksi; "
+            "harga kaca mencakup beberapa posisi/model, dan tambal ban hanya untuk kerusakan "
+            "yang masih layak diperbaiki. Bounding box bukan ukuran fisik kerusakan. Harga aktual "
+            "bergantung pada inspeksi, model/tahun kendaraan, lokasi, suku cadang, dan kebijakan "
+            "bengkel. Hasil ini bukan diagnosis atau penawaran resmi."
         ),
     }

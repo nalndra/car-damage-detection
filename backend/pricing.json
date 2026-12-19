@@ -1,12 +1,144 @@
 {
-  "classes": {
-    "dent": {"minimum": 350000, "maximum": 850000, "method": "Pemasangan pallu dan perbaikan panel", "source": "Placeholder - needs verification", "sourceUrl": "", "lastVerified": "Belum diverifikasi"},
-    "scratch": {"minimum": 250000, "maximum": 700000, "method": "Perbaikan cat dan penyempurnaan panel", "source": "Placeholder - needs verification", "sourceUrl": "", "lastVerified": "Belum diverifikasi"},
-    "crack": {"minimum": 450000, "maximum": 1200000, "method": "Pengecatan atau penggantian panel", "source": "Placeholder - needs verification", "sourceUrl": "", "lastVerified": "Belum diverifikasi"},
-    "glass shatter": {"minimum": 900000, "maximum": 3000000, "method": "Pemeriksaan dan penggantian kaca", "source": "Placeholder - needs verification", "sourceUrl": "", "lastVerified": "Belum diverifikasi"},
-    "lamp broken": {"minimum": 500000, "maximum": 1800000, "method": "Pemeriksaan dan penggantian lampu", "source": "Placeholder - needs verification", "sourceUrl": "", "lastVerified": "Belum diverifikasi"},
-    "tire flat": {"minimum": 150000, "maximum": 650000, "method": "Pemeriksaan dan perbaikan/penggantian ban", "source": "Placeholder - needs verification", "sourceUrl": "", "lastVerified": "Belum diverifikasi"}
+  "sources": {
+    "daihatsu_body_2025": {
+      "title": "Segini Kira-Kira Biaya Body Repair Mobil di Berbagai Jenis Bengkel",
+      "publisher": "Daihatsu Indonesia",
+      "publishedAt": "2025-04-09",
+      "accessedAt": "2026-12-18",
+      "url": "https://daihatsu.co.id/tips-and-event/tips-sahabat/detail-content/segini-kira-kira-biaya-body-repair-mobil-di-berbagai-jenis-bengkel/",
+      "notes": "Kisaran per panel: bengkel umum Rp350.000–Rp800.000 dan bengkel resmi Rp700.000–Rp1.500.000."
+    },
+    "idntimes_body_2025": {
+      "title": "Berapa Biaya Servis Bodi Mobil yang Lecet? Ini Kisarannya",
+      "publisher": "IDN Times",
+      "publishedAt": "2025-10-23",
+      "accessedAt": "2026-12-18",
+      "url": "https://www.idntimes.com/automotive/car/estimasi-berapa-biaya-servis-bodi-mobil-yang-lecet-q9t01-00-lp9v2-zlmdrb",
+      "notes": "Bengkel umum: Rp200.000–Rp800.000 per panel; bengkel resmi umumnya Rp800.000–Rp1.300.000 untuk panel, bergantung pada pekerjaan."
+    },
+    "imj_glass_2025": {
+      "title": "Biaya Ganti Kaca Mobil dan Jasa Pasang, Ini Rinciannya",
+      "publisher": "IMJ Spesialis Kaca Mobil",
+      "publishedAt": "2025-03-07",
+      "accessedAt": "2026-12-18",
+      "url": "https://imj-spesialiskacamobil.com/blog/biaya-ganti-kaca-mobil-dan-jasa-pasang-ini-rinciannya/",
+      "notes": "Contoh Daihatsu Xenia: kaca samping beserta jasa sekitar Rp550.000–Rp650.000; kaca depan beserta lem, lis, dan pemasangan sekitar Rp1.600.000."
+    },
+    "mashable_glass_2025": {
+      "title": "Biaya Ganti Kaca Mobil Bikin Kaget? Simak Panduan Lengkap Sebelum ke Bengkel",
+      "publisher": "Mashable Indonesia",
+      "publishedAt": "2025-09-18",
+      "accessedAt": "2026-12-18",
+      "url": "https://id.mashable.com/otomotif/16112/biaya-ganti-kaca-mobil-bikin-kaget-simak-panduan-lengkap-sebelum-ke-bengkel",
+      "notes": "Merangkum panduan Suzuki: total penggantian bervariasi menurut posisi dan kendaraan, sekitar Rp1.000.000 hingga lebih dari Rp6.000.000."
+    },
+    "acc_tire_2025": {
+      "title": "Cek Info Biaya Tambal Ban Mobil Beserta Metodenya",
+      "publisher": "Astra Credit Companies (ACC)",
+      "publishedAt": "2025-03-26",
+      "accessedAt": "2026-12-18",
+      "url": "https://www.acc.co.id/info-terkini/cek-info-biaya-tambal-ban-mobil-beserta-metodenya",
+      "notes": "Kisaran metode tambal umum Rp10.000–Rp100.000; press silikon dapat mencapai Rp275.000."
+    },
+    "seva_tire_2025": {
+      "title": "Berapa Harga Tambal Ban? Ini Biaya, Jenis & Tips Biar Nggak Kena Mahal di 2025!",
+      "publisher": "SEVA",
+      "publishedAt": "2025-08-01",
+      "accessedAt": "2026-12-18",
+      "url": "https://www.seva.id/blog/berapa-harga-tambal-ban-ini-biaya-jenis-tips-biar-nggak-kena-mahal-di-2025-ro",
+      "notes": "Kisaran tambal ban Rp20.000–Rp150.000 per titik, bergantung metode dan lokasi."
+    },
+    "gridoto_lamp_2021": {
+      "title": "Solusi Murah Mika Lampu Mobil Pecah, Biaya Perbaikannya Segini",
+      "publisher": "Otomotifnet / GridOto",
+      "publishedAt": "2021-12-18",
+      "accessedAt": "2026-12-18",
+      "url": "https://otomotifnet.gridoto.com/read/233050781/solusi-murah-mika-lampu-mobil-pecah-biaya-perbaikannya-segini",
+      "notes": "Satu bengkel spesialis di Tangerang menyebut reparasi mika sekitar Rp300.000–Rp1.500.000; satu sumber ini belum cukup untuk kisaran umum."
+    },
+    "auto2000_body_2025": {
+      "title": "Biaya Perbaikan di Bengkel Body and Paint Auto2000",
+      "publisher": "Auto2000",
+      "publishedAt": "2025-02-26",
+      "accessedAt": "2026-12-18",
+      "url": "https://auto2000.co.id/berita-dan-tips/biaya-perbaikan-di-bengkel-body-and-paint-auto2000",
+      "notes": "Bengkel resmi menyatakan biaya bergantung pada jenis kendaraan, luas area, dan tingkat kerusakan; tidak memberi tarif universal."
+    }
   },
-  "segments": {"lcgc": 0.9, "standard": 1.0, "premium": 1.35},
-  "workshops": {"general": 1.0, "authorized": 1.35}
+  "classes": {
+    "dent": {
+      "method": "Perbaikan dan pengecatan bodi per panel",
+      "reason": "Kisaran publik bersifat indikatif per panel, bukan per deteksi.",
+      "workshops": {
+        "general": {
+          "minimum": 350000,
+          "maximum": 800000,
+          "unit": "per panel",
+          "sourceIds": ["daihatsu_body_2025", "idntimes_body_2025"]
+        },
+        "authorized": {
+          "minimum": 700000,
+          "maximum": 1500000,
+          "unit": "per panel",
+          "sourceIds": ["daihatsu_body_2025", "idntimes_body_2025"]
+        }
+      }
+    },
+    "scratch": {
+      "method": "Perbaikan dan pengecatan bodi per panel",
+      "reason": "Kisaran publik bersifat indikatif per panel, bukan per deteksi.",
+      "workshops": {
+        "general": {
+          "minimum": 200000,
+          "maximum": 800000,
+          "unit": "per panel",
+          "sourceIds": ["daihatsu_body_2025", "idntimes_body_2025"]
+        },
+        "authorized": {
+          "minimum": 700000,
+          "maximum": 1500000,
+          "unit": "per panel",
+          "sourceIds": ["daihatsu_body_2025", "idntimes_body_2025"]
+        }
+      }
+    },
+    "crack": {
+      "method": "Perlu pemeriksaan teknisi",
+      "reason": "Sumber publik yang ditemukan tidak memberi kisaran yang sebanding untuk retak bodi; dampak dan metode perbaikannya perlu diperiksa langsung.",
+      "workshops": {},
+      "sourceIds": []
+    },
+    "glass shatter": {
+      "method": "Penggantian kaca; jenis dan posisi kaca menentukan harga",
+      "reason": "Kisaran mencakup posisi kaca dan model kendaraan yang berbeda; harga kaca OEM atau kendaraan premium dapat melebihi batas atas.",
+      "workshops": {
+        "general": {
+          "minimum": 550000,
+          "maximum": 6000000,
+          "unit": "per penggantian kaca",
+          "sourceIds": ["imj_glass_2025", "mashable_glass_2025"]
+        }
+      },
+      "sourceIds": ["imj_glass_2025", "mashable_glass_2025"]
+    },
+    "lamp broken": {
+      "method": "Perlu pemeriksaan; perbaikan mika dan penggantian unit lampu berbeda",
+      "reason": "Harga publik yang ditemukan hanya mencakup contoh bengkel spesialis dan model tertentu, sehingga belum cukup untuk estimasi umum atau bengkel resmi.",
+      "workshops": {},
+      "sourceIds": ["gridoto_lamp_2021"]
+    },
+    "tire flat": {
+      "method": "Tambal ban jika kerusakan masih layak diperbaiki",
+      "reason": "Kisaran ini hanya untuk kebocoran yang dapat ditambal; ban sobek atau rusak pada dinding samping harus diperiksa dan mungkin perlu diganti.",
+      "workshops": {
+        "general": {
+          "minimum": 10000,
+          "maximum": 275000,
+          "unit": "per titik tambalan",
+          "sourceIds": ["acc_tire_2025", "seva_tire_2025"]
+        }
+      },
+      "sourceIds": ["acc_tire_2025", "seva_tire_2025"]
+    }
+  }
 }
