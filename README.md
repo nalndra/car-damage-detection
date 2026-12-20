@@ -1,15 +1,47 @@
-# CarScope AI
+<div align="center">
 
-**CarScope AI** adalah aplikasi web untuk membantu inspeksi awal kerusakan eksterior kendaraan dari foto. Aplikasi menggunakan model deteksi objek YOLO11m untuk menemukan beberapa jenis kerusakan yang terlihat, kemudian menampilkan kotak deteksi, tingkat keyakinan model, tingkat keparahan indikatif, dan kisaran biaya perbaikan.
+<h1>CarScope AI</h1>
 
-> **Catatan akademik:** Hasil deteksi dan kisaran biaya adalah informasi awal, bukan diagnosis bengkel atau penawaran resmi. Kisaran biaya bersumber dari artikel harga publik dan belum dikonfirmasi melalui survei langsung ke bengkel. Kategori yang tidak memiliki referensi sebanding tidak diberi angka.
+<p><strong>Inspeksi awal kerusakan eksterior kendaraan berbasis computer vision</strong></p>
 
-## Fitur aplikasi
+<p>Next.js · FastAPI · YOLO11m ONNX · Estimasi biaya berbasis referensi publik</p>
 
-- Mengunggah hingga 8 foto kendaraan dalam format JPG, PNG, atau WebP (maksimum 15 MB per foto).
-- Memilih jenis kendaraan, preferensi bengkel, dan ambang confidence model.
-- Menampilkan kategori kerusakan, bounding box, confidence, dan tingkat keparahan indikatif.
-- Menyajikan kisaran biaya perbaikan serta mengekspor laporan inspeksi ke PDF.
+</div>
+
+CarScope AI menganalisis foto kendaraan untuk mendeteksi kerusakan eksterior. Hasilnya mencakup kotak deteksi, confidence, tingkat keparahan indikatif, serta referensi kisaran biaya perbaikan yang sesuai dengan jenis kendaraan dan bengkel pilihan.
+
+> Hasil deteksi bukan diagnosis teknisi. Estimasi biaya bersifat indikatif, bukan penawaran resmi, dan dapat berbeda dari harga aktual bengkel.
+
+## Isi README
+
+- [Ringkasan fitur](#ringkasan-fitur)
+- [Arsitektur](#arsitektur-sistem)
+- [Model dan evaluasi](#model-dan-evaluasi)
+- [Alur analisis backend](#alur-analisis-backend)
+- [Estimasi biaya](#dasar-estimasi-biaya-dan-sumber)
+- [API](#api-backend)
+- [Menjalankan secara lokal](#menjalankan-aplikasi-secara-lokal)
+- [Pemeriksaan](#pemeriksaan)
+- [Deployment](#deployment)
+- [Struktur repository](#struktur-repository)
+- [Batasan](#batasan-dan-penggunaan-yang-bertanggung-jawab)
+
+## Ringkasan fitur
+
+### Landing page
+
+- Hero dengan video latar yang menghormati pengaturan `prefers-reduced-motion`.
+- Tutorial lima langkah penggunaan aplikasi.
+- Ringkasan enam kategori kerusakan yang didukung.
+
+### Workspace inspeksi
+
+- Unggah atau drag-and-drop hingga 8 foto JPG, PNG, atau WebP; maksimum 15 MB per foto.
+- Pilih segmen kendaraan, jenis bengkel, dan confidence threshold.
+- Tinjau bounding box, confidence, severity, dan detail tiap deteksi.
+- Beralih antar foto, tampilkan/sembunyikan kotak, zoom, geser gambar, dan ubah lebar panel.
+- Lihat estimasi biaya indikatif beserta cakupan dan sumber referensinya.
+- Ekspor laporan PDF berisi ringkasan, rincian deteksi, estimasi, sumber, dan gambar beranotasi.
 
 Kategori yang dikenali model:
 
@@ -55,7 +87,18 @@ Frontend dan backend merupakan dua layanan terpisah. Frontend meneruskan permint
 | Runtime model | Ultralytics dan ONNX Runtime | Memuat dan menjalankan model |
 | Aturan harga | `backend/pricing.py` dan `backend/pricing.json` | Menghitung kisaran biaya indikatif berdasarkan aturan |
 
-Model disimpan di `models/best.onnx`. Backend memuat model saat layanan dimulai. Tidak ada database atau fitur penyimpanan riwayat pada implementasi ini; gambar diproses sebagai bagian dari permintaan analisis.
+## Model dan evaluasi
+
+Model terpilih adalah YOLO11m dari eksperimen `exp06_aug_tuned`, dilatih pada dataset CarDD yang berisi 4.000 gambar dan 8.740 anotasi kerusakan dalam enam kelas. Ringkasan evaluasi:
+
+| Split | Gambar | Precision | Recall | mAP50 | mAP50–95 |
+|---|---:|---:|---:|---:|---:|
+| Validasi | 810 | — | — | 0,7403 | 0,5882 |
+| Test | 374 | 0,7475 | 0,6641 | 0,7228 | 0,5711 |
+
+Model inferensi berada di `models/best.onnx`. Detail eksperimen, metrik per kelas, dan analisis kesalahan tersedia di [`EXPERIMENTS.md`](EXPERIMENTS.md) dan folder `report/`.
+
+Backend memuat model saat layanan dimulai. Tidak ada database atau penyimpanan riwayat; gambar diproses sebagai bagian dari permintaan analisis.
 
 ## Alur analisis backend
 
@@ -64,25 +107,25 @@ Model disimpan di `models/best.onnx`. Backend memuat model saat layanan dimulai.
 3. Gambar dibaca, diputar sesuai metadata orientasi EXIF, lalu diberikan ke YOLO11m dengan ukuran inferensi 640 dan IoU 0,45.
 4. Untuk setiap deteksi, backend menghasilkan kelas, koordinat bounding box, confidence, dan rasio luas bounding box terhadap gambar.
 5. Tingkat keparahan ditentukan secara indikatif dari rasio luas bounding box: `Small` di bawah 0,2%, `Medium` di bawah 1,5%, dan `Large` mulai 1,5%.
-6. Modul aturan harga mengambil kisaran publik menurut kategori dan preferensi bengkel jika ada sumber yang mendukung. Sistem tidak mengalikan harga dengan jenis kendaraan atau tingkat keparahan karena tidak ada dasar harga yang terverifikasi untuk faktor tersebut.
+6. Modul aturan harga memilih kisaran indikatif berdasarkan kategori, segmen kendaraan, dan preferensi bengkel. Tingkat keparahan dari bounding box tidak digunakan untuk menaikkan atau menurunkan harga.
 7. Backend mengembalikan hasil dalam JSON dan frontend menampilkannya.
 
-**Batasan interpretasi:** luas bounding box pada foto bukan ukuran fisik kerusakan. Kisaran body repair berlaku per panel, bukan per deteksi. Aplikasi menampilkan kisaran per kategori/satuan tetapi tidak menghitung total, karena jumlah kotak deteksi tidak menunjukkan jumlah panel atau komponen yang harus diperbaiki. Kategori tanpa harga sebanding ditampilkan sebagai “No estimate”. Nilai `verified: false` berarti angka tersebut belum menjadi tarif resmi atau penawaran bengkel.
+**Batasan interpretasi:** luas bounding box pada foto bukan ukuran fisik kerusakan. Aplikasi menampilkan jumlah deteksi terpisah dari agregasi biaya. Untuk mencegah penghitungan berulang pada satu foto, biaya dibatasi maksimal satu estimasi per kategori per gambar, lalu dijumlahkan lintas gambar. Sistem tidak mengenali apakah foto dari sisi berbeda menunjukkan kerusakan fisik yang sama; totalnya tetap indikatif, bukan tagihan atau jumlah panel terverifikasi. Kategori tanpa harga sebanding ditampilkan sebagai “Belum tersedia”. Nilai `verified: false` berarti angka tersebut belum menjadi tarif resmi atau penawaran bengkel.
 
 ## Dasar estimasi biaya dan sumber
 
-Angka di bawah adalah rentang indikatif dari sumber publik yang diakses pada 18 Desember 2026. Artikel bersifat panduan, bukan daftar harga yang berlaku untuk semua bengkel. Harga bergantung pada kota, model dan tahun kendaraan, ukuran panel, metode perbaikan, merek/jenis suku cadang, serta tingkat kerusakan.
+Angka berikut merangkum rentang indikatif yang tersedia di `backend/pricing.json`, dengan sumber diakses pada 19 Desember 2026. Nilai yang dipakai dipilih berdasarkan kategori, segmen kendaraan, dan bengkel. Artikel sumber adalah panduan publik, bukan daftar harga yang berlaku untuk semua bengkel; harga bergantung pada kota, model dan tahun kendaraan, ukuran panel, metode perbaikan, suku cadang, serta tingkat kerusakan.
 
 | Kategori deteksi | Bengkel umum | Bengkel resmi | Batas penerapan |
 |---|---:|---:|---|
-| Dent | Rp350.000–Rp800.000 per panel | Rp700.000–Rp1.500.000 per panel | Body repair dan pengecatan panel; tidak dihitung per kotak deteksi |
-| Scratch | Rp200.000–Rp800.000 per panel | Rp700.000–Rp1.500.000 per panel | Rentang bergantung pada kedalaman goresan dan pekerjaan panel |
+| Dent | Rp350.000–Rp800.000+ per panel | Rp620.000–Rp1.900.000+ per panel | Rentang berubah menurut segmen kendaraan; bukan harga per kotak deteksi |
+| Scratch | Rp200.000–Rp800.000+ per panel | Rp700.000–Rp1.900.000+ per panel | Rentang berubah menurut segmen dan kedalaman goresan |
 | Crack | Belum tersedia | Belum tersedia | Referensi yang ditemukan tidak memberi kisaran sebanding untuk retak bodi |
-| Glass shatter | Rp550.000–Rp6.000.000 per penggantian | Belum tersedia | Rentang lintas posisi kaca dan model; kendaraan premium/kaca OEM bisa melampaui batas |
+| Glass shatter | Rp550.000–Rp6.000.000 per penggantian | Rp500.000–Rp6.000.000+ per penggantian | Rentang lintas posisi kaca dan model; kaca OEM/kendaraan premium bisa melampaui batas |
 | Lamp broken | Belum tersedia | Belum tersedia | Biaya reparasi mika berbeda dari penggantian unit lampu; bukti harga yang ada belum cukup untuk kisaran umum |
-| Tire flat | Rp10.000–Rp275.000 per titik tambalan | Belum tersedia | Mencakup metode umum hingga press silikon; hanya untuk kebocoran yang masih dapat ditambal |
+| Tire flat | Rp10.000–Rp275.000 per titik tambalan | Belum tersedia | Metode umum hingga press silikon; bengkel resmi tidak memiliki tarif tambal yang sebanding |
 
-Sumber utama:
+Daftar lengkap sumber, tanggal publikasi dan akses, serta catatan cakupan dipelihara di `backend/pricing.json`. Sebagian referensi pilihan:
 
 | Penerbit dan tautan sumber | Harga yang dilaporkan sumber | Dipakai untuk |
 |---|---|---|
@@ -95,7 +138,7 @@ Sumber utama:
 | [Auto2000 — biaya perbaikan di bengkel Body & Paint](https://auto2000.co.id/berita-dan-tips/biaya-perbaikan-di-bengkel-body-and-paint-auto2000) (26 Februari 2025) | Tidak mencantumkan tarif universal. Harga bergantung pada jenis mobil, area, tingkat kerusakan, material, dan proses pengerjaan. | Menjelaskan mengapa harga bengkel resmi tidak dapat diperkirakan sebagai satu angka tetap. |
 | [Otomotifnet / GridOto — reparasi mika lampu pecah](https://otomotifnet.gridoto.com/read/233050781/solusi-murah-mika-lampu-mobil-pecah-biaya-perbaikannya-segini) (18 Desember 2021) | Satu bengkel spesialis di Tangerang menyebut reparasi sekitar Rp300.000–Rp1.500.000, sesuai tingkat kerusakan. | Dicantumkan sebagai konteks saja; satu bengkel dan artikel lama tidak cukup untuk mengisi estimasi umum lampu. |
 
-Referensi harga terperinci, tanggal akses, dan catatan cakupan disimpan di `backend/pricing.json` dan dikembalikan melalui API agar dapat ditampilkan di aplikasi serta laporan PDF.
+Tabel di atas adalah ringkasan. Daftar sumber lengkap, tanggal akses, kisaran per segmen, dan catatan cakupan tersedia di `backend/pricing.json`; referensi terkait dikembalikan melalui API dan ditampilkan di aplikasi serta laporan PDF.
 
 ## API backend
 
@@ -111,23 +154,38 @@ Referensi harga terperinci, tanggal akses, dan catatan cakupan disimpan di `back
 |---|---|---|
 | `files` | File, berulang | Foto JPG, PNG, atau WebP; maksimum 8 file dan 15 MB per file |
 | `confidence` | Angka | Ambang deteksi antara 0,05–0,90; default 0,25 |
-| `vehicle_segment` | Teks | Jenis bodi kendaraan; disertakan sebagai konteks, tidak mengubah harga |
-| `workshop` | Teks | Preferensi bengkel umum atau resmi; estimasi hanya muncul jika ada referensi untuk pilihan tersebut |
+| `vehicle_segment` | Teks | Segmen kendaraan (`compact`, `mpv_sedan`, `suv`, `premium`); default `compact`, dipakai untuk memilih aturan harga |
+| `workshop` | Teks | `general` atau `authorized`; default `general`, estimasi tersedia jika ada referensi untuk kombinasinya |
 
-Respons berisi informasi model, parameter analisis, dan daftar hasil per gambar. Setiap deteksi mencakup kelas, confidence, koordinat bounding box, rasio luas, tingkat keparahan, serta kisaran biaya indikatif.
+Respons berisi identitas model, parameter analisis, status dan versi referensi harga, disclaimer, serta hasil per gambar. Setiap deteksi mencakup kelas, confidence, koordinat bounding box, rasio luas, tingkat keparahan, dan estimasi beserta sumber jika tersedia.
 
 ## Struktur repository
 
 ```text
 .
-├── app/                    # Frontend Next.js dan route proxy /api/infer
+├── app/
+│   ├── app/page.tsx        # Landing page
+│   ├── app/inspect/        # Workspace inspeksi dan ekspor PDF
+│   ├── app/api/infer/      # Proxy ke backend FastAPI
+│   ├── public/             # Video, poster, tutorial, dan gambar demo
+│   └── package.json        # Perintah dan dependensi frontend
 ├── backend/
 │   ├── main.py             # Aplikasi FastAPI dan endpoint inferensi
-│   ├── pricing.py          # Perhitungan kisaran biaya
-│   ├── pricing.json        # Aturan kategori, segmen, dan bengkel
-│   └── requirements.txt    # Dependensi Python backend
-└── models/
-    └── best.onnx           # Model YOLO11m untuk inferensi
+│   ├── pricing.py          # Pemilihan estimasi biaya
+│   ├── pricing.json        # Estimasi, segmen, bengkel, dan sumber
+│   ├── requirements.txt    # Dependensi Python
+│   └── Dockerfile          # Image deployment backend
+├── models/
+│   ├── best.onnx           # Model untuk inferensi
+│   └── best.pt             # Model training
+├── data/yolo/              # Konfigurasi dataset
+├── report/                 # Evaluasi dan analisis model
+├── runs/                   # Artefak eksperimen Ultralytics
+├── docs/                   # Dokumentasi teknis
+├── ipynb/                  # Notebook eksperimen
+├── coded.ipynb             # Notebook pipeline proyek
+├── EXPERIMENTS.md           # Ringkasan eksperimen
+└── PRD.md                  # Latar belakang dan kebutuhan proyek
 ```
 
 ## Menjalankan aplikasi secara lokal
@@ -167,10 +225,23 @@ Frontend tersedia di <http://localhost:3000>. File `app/.env.example` mengarahka
 
 | Nama | Digunakan oleh | Default / contoh | Fungsi |
 |---|---|---|---|
-| `INFERENCE_API_URL` | Frontend | `http://127.0.0.1:8000` | URL dasar backend; route frontend menambahkan `/api/analyze` |
-| `YOLO_MODEL_PATH` | Backend | `models/best.onnx` dari root repository | Mengganti lokasi file model jika diperlukan |
+| `INFERENCE_API_URL` | Frontend | Contoh: `http://127.0.0.1:8000` | Wajib diatur; URL dasar backend, route frontend menambahkan `/api/analyze` |
+| `YOLO_MODEL_PATH` | Backend | `models/best.onnx` dari root repository | Opsional; mengganti lokasi file model jika diperlukan |
 
 Jangan menambahkan `/api/analyze` ke nilai `INFERENCE_API_URL`; frontend menambahkan path tersebut secara otomatis. File `.env.local` bersifat lokal dan tidak perlu dimasukkan ke repository.
+
+## Pemeriksaan
+
+Jalankan pemeriksaan frontend dan unit test aturan harga dari direktori masing-masing:
+
+```bash
+cd app
+npm run lint
+npm run build
+
+cd ../backend
+python -m unittest
+```
 
 ## Deployment
 
