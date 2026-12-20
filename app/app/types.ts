@@ -17,7 +17,7 @@ export type RepairEstimate = {
   verified: boolean;
   unit: string | null;
   scopeNote: string;
-  sources: PricingSource[];
+  sources?: PricingSource[];
   reason: string;
 };
 

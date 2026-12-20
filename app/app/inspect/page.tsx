@@ -112,9 +112,43 @@ export default function InspectPage() {
 
     try {
       const response = await fetch("/api/infer", { method: "POST", body: formData });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.detail || "Inference failed.");
-      setResult(body);
+      const responseText = await response.text();
+      let body: unknown;
+      try {
+        body = JSON.parse(responseText);
+      } catch {
+        throw new Error(
+          `Inference service returned a non-JSON response (HTTP ${response.status}). Check the backend service and its URL.`,
+        );
+      }
+
+      if (!response.ok) {
+        const detail =
+          typeof body === "object" &&
+          body !== null &&
+          "detail" in body &&
+          typeof body.detail === "string"
+            ? body.detail
+            : `Inference failed (HTTP ${response.status}).`;
+        throw new Error(detail);
+      }
+      if (
+        typeof body !== "object" ||
+        body === null ||
+        !("images" in body) ||
+        !Array.isArray(body.images)
+      ) {
+        throw new Error("Inference service returned an unexpected response. Check the backend version and logs.");
+      }
+
+      const analysis = body as AnalysisResult;
+      analysis.images.forEach((image) => {
+        image.detections.forEach((detection) => {
+          detection.repair.sources ??= [];
+        });
+      });
+
+      setResult(analysis);
       setActiveImage(0);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Inference failed.");
@@ -250,7 +284,7 @@ export default function InspectPage() {
             current.openEndedMax = current.openEndedMax || Boolean(detection.repair.openEndedMax);
           }
           current.sources = Array.from(new Map(
-            [...current.sources, ...detection.repair.sources].map((source) => [source.url, source]),
+            [...current.sources, ...(detection.repair.sources ?? [])].map((source) => [source.url, source]),
           ).values());
         } else {
           breakdown.set(detection.className, {
@@ -265,7 +299,7 @@ export default function InspectPage() {
             unit: detection.repair.unit,
             scopeNote: detection.repair.scopeNote ?? "",
             reason: detection.repair.reason,
-            sources: detection.repair.sources,
+            sources: detection.repair.sources ?? [],
           });
         }
       });
