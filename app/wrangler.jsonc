@@ -7,6 +7,9 @@
 		"nodejs_compat",
 		"global_fetch_strictly_public"
 	],
+	"vars": {
+		"INFERENCE_API_URL": "https://car-damage-detection-production-6966f6a0.up.railway.app"
+	},
 	"assets": {
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"
