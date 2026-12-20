@@ -35,7 +35,7 @@ export default function HeroShowcase() {
   }, []);
 
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#101318]">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#050507]">
       <video
         ref={videoRef}
         className="absolute inset-0 size-full object-cover object-center"
@@ -47,8 +47,8 @@ export default function HeroShowcase() {
       >
         <source src="/hero-showcase.mp4" type="video/mp4" />
       </video>
-      <div className="absolute inset-0 bg-gradient-to-r from-[#090b10]/95 via-[#090b10]/75 to-[#090b10]/35" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#090b10]/65 via-transparent to-[#090b10]/30" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#050507]/95 via-[#050507]/75 to-[#050507]/35" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#050507]/65 via-transparent to-[#050507]/30" />
     </div>
   );
 }

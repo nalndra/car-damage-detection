@@ -1,15 +1,15 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowDown,
   ArrowRight,
-  CheckCircle2,
 } from "lucide-react";
 import HeroShowcase from "./hero-showcase";
 
 export default function Home() {
   return (
     <main className="min-h-screen overflow-hidden">
-      <section className="relative isolate flex min-h-svh flex-col overflow-hidden bg-[#101318] text-white">
+      <section className="relative isolate flex min-h-svh flex-col overflow-hidden bg-[#050507] text-white">
         <HeroShowcase />
 
         <nav className="relative z-10 mx-auto flex h-20 w-full max-w-[1400px] shrink-0 items-center justify-between px-6 lg:px-10">
@@ -51,37 +51,41 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="how" className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto grid max-w-[1400px] divide-y divide-zinc-200 px-6 lg:grid-cols-3 lg:divide-x lg:divide-y-0 lg:px-10">
-          {[
-            ["01", "Upload vehicle photos", "Choose clear exterior views or add several inspection angles."],
-            ["02", "Detect and analyze", "The YOLO11 model identifies visible damage in each uploaded image."],
-            ["03", "Review repair impact", "Inspect every detection and review an indicative repair range."],
-          ].map(([num, title, text]) => (
-            <div key={num} className="py-10 lg:px-8 lg:first:pl-0 lg:last:pr-0">
-              <div className="mb-8 flex items-center justify-between text-xs text-zinc-400">
-                <span>{num}</span><CheckCircle2 size={16} />
-              </div>
-              <h2 className="text-xl font-medium text-zinc-950">{title}</h2>
-              <p className="mt-3 max-w-sm text-sm leading-6 text-zinc-600">{text}</p>
-            </div>
-          ))}
+      <section
+        id="how"
+        className="relative isolate overflow-hidden bg-[radial-gradient(ellipse_100%_140px_at_50%_0%,#08070d_0%,#050507_100%)]"
+      >
+        <div className="mx-auto max-w-[900px] px-6 pb-12 pt-8 sm:pb-16">
+          <h2 className="mb-8 text-center text-3xl font-medium tracking-tight text-white sm:text-4xl">
+            How to Start
+          </h2>
+          <div className="relative aspect-[1200/1950] overflow-hidden">
+            <Image
+              src="/tutorial.svg"
+              alt="Five-step guide to analyzing a car: select an image, choose the vehicle type and workshop, set the confidence threshold, and start analysis."
+              fill
+              sizes="(max-width: 900px) calc(100vw - 3rem), 852px"
+              className="object-cover object-bottom"
+            />
+          </div>
         </div>
       </section>
 
-      <section id="damage" className="mx-auto max-w-[1400px] px-6 py-24 lg:px-10">
-        <div className="grid gap-12 lg:grid-cols-[0.6fr_1.4fr]">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-blue-700">Supported classes</p>
-            <h2 className="mt-5 text-4xl font-medium tracking-tight text-zinc-950">Six exterior damage categories.</h2>
-          </div>
-          <div className="grid grid-cols-2 border-l border-t border-zinc-200 sm:grid-cols-3">
-            {["Dent", "Scratch", "Crack", "Glass Shatter", "Lamp Broken", "Tire Flat"].map((name, index) => (
-              <div key={name} className="min-h-32 border-b border-r border-zinc-200 p-5">
-                <span className="text-xs text-zinc-400">0{index + 1}</span>
-                <p className="mt-10 text-sm font-medium text-zinc-900">{name}</p>
-              </div>
-            ))}
+      <section id="damage" className="relative overflow-hidden bg-white">
+        <div className="relative mx-auto max-w-[1400px] px-6 pb-24 pt-16 lg:px-10">
+          <div className="grid gap-12 lg:grid-cols-[0.6fr_1.4fr]">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-blue-700">Supported classes</p>
+              <h2 className="mt-5 text-4xl font-medium tracking-tight text-zinc-950">Six exterior damage categories.</h2>
+            </div>
+            <div className="grid grid-cols-2 border-l border-t border-zinc-200 sm:grid-cols-3">
+              {["Dent", "Scratch", "Crack", "Glass Shatter", "Lamp Broken", "Tire Flat"].map((name, index) => (
+                <div key={name} className="min-h-32 border-b border-r border-zinc-200 p-5">
+                  <span className="text-xs text-zinc-400">0{index + 1}</span>
+                  <p className="mt-10 text-sm font-medium text-zinc-900">{name}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
