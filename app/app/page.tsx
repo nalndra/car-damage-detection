@@ -3,6 +3,11 @@ import Link from "next/link";
 import {
   ArrowDown,
   ArrowRight,
+  Camera,
+  FileImage,
+  Layers,
+  ReceiptText,
+  ScanLine,
 } from "lucide-react";
 import HeroShowcase from "./hero-showcase";
 
@@ -67,6 +72,70 @@ export default function Home() {
               sizes="(max-width: 900px) calc(100vw - 3rem), 852px"
               className="object-cover object-bottom"
             />
+          </div>
+
+          <div className="mt-14 border-t border-white/10 pt-12">
+            <div className="mb-8 text-center">
+              <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-white/50">
+                Before you upload
+              </p>
+              <h3 className="mt-2.5 text-2xl font-medium tracking-tight text-white sm:text-3xl">
+                Photo Tips &amp; Limitations
+              </h3>
+              <p className="mx-auto mt-2.5 max-w-lg text-sm leading-relaxed text-white/60">
+                Keep these quick guidelines in mind for clearer detections and more reliable initial estimates.
+              </p>
+            </div>
+
+            <div className="grid gap-3.5 sm:grid-cols-2">
+              {[
+                {
+                  icon: Camera,
+                  title: "Take close-up, clear photos",
+                  body: "Shoot close to the damaged area rather than the whole car from afar. Keep the focus sharp with good lighting and minimal glare so scratches and dents stay visible.",
+                },
+                {
+                  icon: Layers,
+                  title: "Avoid duplicate angles of the same damage",
+                  body: "Upload one photo per damaged area or side. Uploading the same damage multiple times may count it more than once in the cost estimate.",
+                },
+                {
+                  icon: ScanLine,
+                  title: "6 exterior damage types only",
+                  body: "Detects dent, scratch, crack, glass shatter, lamp broken, and tire flat. Does not cover engine, interior, or internal structural damage.",
+                },
+                {
+                  icon: ReceiptText,
+                  title: "Initial cost estimate only",
+                  body: "Repair costs are rough estimates based on vehicle segment and workshop preference, not a final workshop quote.",
+                },
+              ].map(({ icon: Icon, title, body }) => (
+                <div
+                  key={title}
+                  className="rounded-xl border border-white/10 bg-[#121214] p-5 transition-colors hover:border-white/20"
+                >
+                  <div className="flex items-start gap-3.5">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.04] text-white/80">
+                      <Icon size={16} />
+                    </span>
+                    <div>
+                      <h4 className="text-sm font-medium text-white">{title}</h4>
+                      <p className="mt-1.5 text-xs leading-5 text-white/60">{body}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] px-5 py-4 sm:col-span-2">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-white/70">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.04] text-white/80">
+                    <FileImage size={15} />
+                  </span>
+                  <span className="font-medium text-white">Supported files:</span>
+                  <span className="text-white/60">JPG, PNG, or WebP up to 15 MB.</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>

@@ -2,13 +2,31 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { jsPDF } from "jspdf";
 import {
-  ArrowLeft, Box, Check, ChevronDown, ChevronLeft, Download, Eye, EyeOff, ImagePlus,
+  ArrowLeft, Box, Check, ChevronDown, ChevronLeft, CircleHelp, Download, Eye, EyeOff, ImagePlus,
   Loader2, Minus, Plus, RotateCcw, ScanLine, Trash2, Upload,
 } from "lucide-react";
 import type { AnalysisResult, Detection, PricingSource } from "../types";
+import PhotoGuideModal from "./photo-guide-modal";
+
+const PHOTO_GUIDE_STORAGE_KEY = "carscope.hidePhotoGuide";
+
+const subscribeStorage = (callback: () => void) => {
+  window.addEventListener("storage", callback);
+  return () => window.removeEventListener("storage", callback);
+};
+
+const getHiddenPhotoGuideSnapshot = () => {
+  try {
+    return window.localStorage.getItem(PHOTO_GUIDE_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+};
+
+const getHiddenPhotoGuideServerSnapshot = () => true;
 
 const classColors: Record<string, string> = {
   dent: "#f2b84b",
@@ -61,6 +79,29 @@ export default function InspectPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [dragging, setDragging] = useState(false);
+  const storedGuideHidden = useSyncExternalStore(
+    subscribeStorage,
+    getHiddenPhotoGuideSnapshot,
+    getHiddenPhotoGuideServerSnapshot,
+  );
+  const [guideOverride, setGuideOverride] = useState<boolean | null>(null);
+  const [dontShowDraft, setDontShowDraft] = useState<boolean | null>(null);
+
+  const guideOpen = guideOverride ?? !storedGuideHidden;
+  const dontShowGuideAgain = dontShowDraft ?? storedGuideHidden;
+
+  const handleCloseGuide = useCallback(() => {
+    try {
+      if (dontShowGuideAgain) {
+        window.localStorage.setItem(PHOTO_GUIDE_STORAGE_KEY, "true");
+      } else {
+        window.localStorage.removeItem(PHOTO_GUIDE_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage errors in restricted browsing modes.
+    }
+    setGuideOverride(false);
+  }, [dontShowGuideAgain]);
 
   const viewerRef = useRef<HTMLDivElement>(null);
   const imageStageRef = useRef<HTMLDivElement>(null);
@@ -533,9 +574,19 @@ export default function InspectPage() {
         className="grid min-h-[calc(100vh-4rem)] grid-cols-1 xl:grid-cols-[minmax(250px,var(--setup-width))_8px_minmax(420px,1fr)_8px_minmax(280px,var(--results-width))]"
       >
         <aside className="border-b border-white/10 bg-[#121214] p-5 text-white xl:m-3 xl:rounded-xl xl:border">
-          <div className="mb-5 flex items-center justify-between">
+          <div className="mb-5 flex items-center justify-between gap-2">
             <h1 className="text-sm font-semibold">Inspection setup</h1>
-            {files.length > 0 && <span className="text-xs text-white/45">{files.length}/8 images</span>}
+            <div className="flex items-center gap-2">
+              {files.length > 0 && <span className="text-xs text-white/45">{files.length}/8 images</span>}
+              <button
+                type="button"
+                onClick={() => setGuideOverride(true)}
+                className="flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-white/70 transition hover:border-white/35 hover:text-white"
+              >
+                <CircleHelp size={12} />
+                <span>Photo Guide</span>
+              </button>
+            </div>
           </div>
 
           <div
@@ -823,6 +874,13 @@ export default function InspectPage() {
           )}
         </aside>
       </div>
+
+      <PhotoGuideModal
+        open={guideOpen}
+        dontShowAgain={dontShowGuideAgain}
+        onDontShowAgainChange={setDontShowDraft}
+        onClose={handleCloseGuide}
+      />
     </main>
   );
 }
