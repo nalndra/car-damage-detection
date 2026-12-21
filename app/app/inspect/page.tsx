@@ -575,14 +575,16 @@ export default function InspectPage() {
       >
         <aside className="border-b border-white/10 bg-[#121214] p-5 text-white xl:m-3 xl:rounded-xl xl:border">
           <div className="mb-5 flex items-center justify-between gap-3">
-            <h1 className="shrink-0 whitespace-nowrap text-sm font-semibold">Inspection setup</h1>
+            <h1 className="shrink-0 whitespace-nowrap text-sm font-semibold text-white">Inspection setup</h1>
             <button
               type="button"
               onClick={() => setGuideOverride(true)}
-              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 px-2.5 py-1 text-xs font-medium text-zinc-300 transition hover:bg-white/5 hover:text-white"
+              title="Quick Photo Guide"
+              aria-label="Open Quick Photo Guide"
+              className="inline-flex shrink-0 items-center gap-[5px] whitespace-nowrap rounded-full border border-white/10 px-2.5 py-1.5 text-[12px] font-medium leading-none text-zinc-300 transition hover:bg-white/5 hover:text-white"
             >
               <CircleHelp className="h-3.5 w-3.5 shrink-0" />
-              <span>Photo Guide</span>
+              <span>Guide</span>
             </button>
           </div>
 

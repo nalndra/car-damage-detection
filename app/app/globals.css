@@ -39,15 +39,17 @@ html {
   background-size: 6px 6px;
 }
 
-button,
-input,
-select {
-  font: inherit;
-}
+@layer base {
+  button,
+  input,
+  select {
+    font: inherit;
+  }
 
-button,
-a {
-  -webkit-tap-highlight-color: transparent;
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
 }
 
 @keyframes arrow-bob {
