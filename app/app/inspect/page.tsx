@@ -574,19 +574,16 @@ export default function InspectPage() {
         className="grid min-h-[calc(100vh-4rem)] grid-cols-1 xl:grid-cols-[minmax(250px,var(--setup-width))_8px_minmax(420px,1fr)_8px_minmax(280px,var(--results-width))]"
       >
         <aside className="border-b border-white/10 bg-[#121214] p-5 text-white xl:m-3 xl:rounded-xl xl:border">
-          <div className="mb-5 flex items-center justify-between gap-2">
-            <h1 className="text-sm font-semibold">Inspection setup</h1>
-            <div className="flex items-center gap-2">
-              {files.length > 0 && <span className="text-xs text-white/45">{files.length}/8 images</span>}
-              <button
-                type="button"
-                onClick={() => setGuideOverride(true)}
-                className="flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-white/70 transition hover:border-white/35 hover:text-white"
-              >
-                <CircleHelp size={12} />
-                <span>Photo Guide</span>
-              </button>
-            </div>
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <h1 className="shrink-0 whitespace-nowrap text-sm font-semibold">Inspection setup</h1>
+            <button
+              type="button"
+              onClick={() => setGuideOverride(true)}
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 px-2.5 py-1 text-xs font-medium text-zinc-300 transition hover:bg-white/5 hover:text-white"
+            >
+              <CircleHelp className="h-3.5 w-3.5 shrink-0" />
+              <span>Photo Guide</span>
+            </button>
           </div>
 
           <div
@@ -603,13 +600,16 @@ export default function InspectPage() {
           </div>
 
           {previews.length > 0 && (
-            <div className="mt-3 grid grid-cols-4 gap-2 xl:grid-cols-3">
-              {previews.map((preview, index) => (
-                <div key={`${preview}-${index}`} className={`group relative aspect-square overflow-hidden rounded-lg border ${activeImage === index ? "border-white/70" : "border-white/10"}`}>
-                  <button onClick={() => setActiveImage(index)} className="h-full w-full"><Image src={preview} alt={`Inspection ${index + 1}`} fill unoptimized sizes="80px" className="object-cover" /></button>
-                  <button onClick={() => removeFile(index)} className="absolute right-1 top-1 grid size-5 place-items-center bg-black/75 text-white opacity-0 group-hover:opacity-100" aria-label="Remove image"><Trash2 size={11} /></button>
-                </div>
-              ))}
+            <div className="mt-3">
+              <p className="mb-2 text-[11px] text-white/45">{files.length}/8 images</p>
+              <div className="grid grid-cols-4 gap-2 xl:grid-cols-3">
+                {previews.map((preview, index) => (
+                  <div key={`${preview}-${index}`} className={`group relative aspect-square overflow-hidden rounded-lg border ${activeImage === index ? "border-white/70" : "border-white/10"}`}>
+                    <button onClick={() => setActiveImage(index)} className="h-full w-full"><Image src={preview} alt={`Inspection ${index + 1}`} fill unoptimized sizes="80px" className="object-cover" /></button>
+                    <button onClick={() => removeFile(index)} className="absolute right-1 top-1 grid size-5 place-items-center bg-black/75 text-white opacity-0 group-hover:opacity-100" aria-label="Remove image"><Trash2 size={11} /></button>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
